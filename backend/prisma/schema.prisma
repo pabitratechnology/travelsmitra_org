@@ -1,0 +1,863 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// IDENTITY, ROLES & SECURITY
+// ==========================================
+
+model Role {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  description String?
+  users       User[]
+  permissions Permission[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Permission {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  description String?
+  roles       Role[]
+  createdAt   DateTime @default(now())
+}
+
+model User {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  phone            String?
+  passwordHash     String
+  fullName         String
+  isEmailVerified  Boolean   @default(false)
+  isActive         Boolean   @default(true)
+  roleId           String
+  role             Role      @relation(fields: [roleId], references: [id])
+  avatarUrl        String?
+  refreshTokenHash String?
+  lastLoginAt      DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  customer         Customer?
+  hotelPartner     HotelPartner?
+  staff            Staff?
+  vendorProfile    Vendor?
+  otpVerifications OTPVerification[]
+  notifications    Notification[]
+  auditLogs        AuditLog[]
+  reviews          Review[]
+
+  @@index([email])
+  @@index([roleId])
+}
+
+model OTPVerification {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email      String
+  purpose    String    @default("EMAIL_VERIFICATION")
+  codeHash   String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now())
+
+  @@index([email, purpose])
+  @@index([expiresAt])
+}
+
+model Customer {
+  id             String    @id @default(uuid())
+  userId         String    @unique
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city           String?
+  state          String?
+  country        String    @default("India")
+  preferredStyle String?
+  bookings       Booking[]
+  enquiries      Enquiry[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Staff {
+  id                String         @id @default(uuid())
+  userId            String         @unique
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeCode      String         @unique
+  department        String
+  designation       String
+  isActive          Boolean        @default(true)
+  assignedEnquiries Enquiry[]      @relation("AssignedStaff")
+  leadActivities    LeadActivity[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+}
+
+model HotelPartner {
+  id              String    @id @default(uuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName    String
+  businessType    String
+  businessEmail   String
+  mobileNumber    String
+  businessAddress String
+  city            String
+  state           String
+  pinCode         String
+  country         String    @default("India")
+  gstNumber       String?
+  panNumber       String?
+  documentUrl     String?
+  website         String?
+  commissionRate  Float     @default(12.0)
+  approvalStatus  String    @default("PENDING_APPROVAL")
+  approvalNotes   String?
+  approvedAt      DateTime?
+  declaredTerms   Boolean   @default(true)
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  hotels      Hotel[]
+  settlements Settlement[]
+
+  @@index([approvalStatus])
+  @@index([state, city])
+}
+
+// ==========================================
+// DESTINATIONS, HOTELS & INVENTORY
+// ==========================================
+
+model Destination {
+  id             String         @id @default(uuid())
+  name           String
+  slug           String         @unique
+  state          String
+  country        String         @default("India")
+  tagline        String?
+  description    String
+  heroImageUrl   String?
+  isFeatured     Boolean        @default(false)
+  isWeddingHub   Boolean        @default(false)
+  displayOrder   Int            @default(0)
+  seoTitle       String?
+  seoDescription String?
+  hotels         Hotel[]
+  weddingVenues  WeddingVenue[]
+  enquiries      Enquiry[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([state])
+  @@index([isFeatured])
+}
+
+model Hotel {
+  id                   String        @id @default(uuid())
+  partnerId            String?
+  partner              HotelPartner? @relation(fields: [partnerId], references: [id])
+  destinationId        String
+  destination          Destination   @relation(fields: [destinationId], references: [id])
+  name                 String
+  displayName          String?
+  slug                 String        @unique
+  tagline              String?
+  description          String
+  highlights           String        @default("[]")
+  category             String
+  ownershipType        String?
+  establishedYear      Int?
+  totalFloors          Int?
+  totalRooms           Int?
+  totalCapacity        Int?
+  starRating           Int           @default(4)
+  verifiedRating       Float?
+  verifiedReviewCount  Int           @default(0)
+  ratingSource         String?
+  address              String
+  locality             String?
+  district             String?
+  landmark             String?
+  city                 String
+  state                String
+  pinCode              String
+  country              String        @default("India")
+  latitude             Float?
+  longitude            Float?
+  googleMapsUrl        String?
+  contactEmail         String?
+  contactPhone         String?
+  checkInTime          String        @default("14:00")
+  checkOutTime         String        @default("11:00")
+  earlyCheckInPolicy   String?
+  lateCheckOutPolicy   String?
+  childPolicy          String?
+  petPolicy            String?
+  smokingPolicy        String?
+  idRequirement        String?
+  noShowPolicy         String?
+  advancePaymentPolicy String?
+  gstRate              Float         @default(12.0)
+  startingPrice        Float?
+  currency             String        @default("INR")
+  policies             String?
+  cancellationPolicy   String?
+  nearbyAttractions    String        @default("[]")
+  videoUrls            String        @default("[]")
+  virtualTourUrl       String?
+  hasWeddingFacilities Boolean       @default(false)
+  hasBanquetFacilities Boolean       @default(false)
+  isFeatured           Boolean       @default(false)
+  isVisible            Boolean       @default(true)
+  isDraft              Boolean       @default(false)
+  onboardingStep       Int           @default(1)
+  approvalStatus       String        @default("PENDING_APPROVAL")
+  approvalNotes        String?
+  deletedAt            DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  images        HotelImage[]
+  facilities    HotelFacility[]
+  roomTypes     RoomType[]
+  banquets      Banquet[]
+  weddingVenues WeddingVenue[]
+  bookings      Booking[]
+  enquiries     Enquiry[]
+  reviews       Review[]
+  documents     PropertyDocument[]
+  seo           PropertySEO?
+  eventConfig   PropertyEventConfig?
+  propertyVenues PropertyVenue[]
+  eventPackages PropertyEventPackage[]
+
+  @@index([destinationId])
+  @@index([state, city])
+  @@index([category])
+  @@index([approvalStatus, isVisible])
+  @@index([isFeatured])
+}
+
+model PropertyEventConfig {
+  id                     String   @id @default(uuid())
+  hotelId                String   @unique
+  hotel                  Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  isEnabled              Boolean  @default(true)
+  eventCategoriesJson    String   @default("[]")
+  venueTypesJson         String   @default("[]")
+  weddingServicesJson    String   @default("[]")
+  ceremoniesJson         String   @default("[]")
+  guestAccommodationJson String   @default("[]")
+  cateringOptionsJson    String   @default("[]")
+  cateringPricingJson    String   @default("{}")
+  corporateSpacesJson    String   @default("[]")
+  corporateTechJson      String   @default("[]")
+  corporatePricingJson   String   @default("{}")
+  socialEventsJson       String   @default("[]")
+  notes                  String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+model PropertyVenue {
+  id                String   @id @default(uuid())
+  hotelId           String
+  hotel             Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  name              String
+  description       String?
+  venueType         String   @default("Outdoor Wedding Lawn")
+  locationType      String   @default("OUTDOOR")
+  areaSqFt          Int?
+  minSeating        Int?
+  maxSeating        Int?
+  floatingCapacity  Int?
+  theatreCapacity   Int?
+  clusterCapacity   Int?
+  classroomCapacity Int?
+  boardroomCapacity Int?
+  uShapeCapacity    Int?
+  diningCapacity    Int?
+  hasStage          Boolean  @default(false)
+  hasDecoration     Boolean  @default(false)
+  hasAc             Boolean  @default(false)
+  parkingCapacity   Int?
+  rentalHalfDay     Float?
+  rentalFullDay     Float?
+  imagesJson        String   @default("[]")
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([hotelId])
+}
+
+model PropertyEventPackage {
+  id              String   @id @default(uuid())
+  hotelId         String
+  hotel           Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  name            String
+  tier            String   @default("CUSTOM")
+  description     String?
+  pricePerGuest   Float?
+  fullVenueRental Float?
+  minGuests       Int?
+  inclusionsJson  String   @default("[]")
+  advanceAmount   Float?
+  securityDeposit Float?
+  isPopular       Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([hotelId])
+}
+
+model PropertySEO {
+  id                String   @id @default(uuid())
+  hotelId           String   @unique
+  hotel             Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  metaTitle         String?
+  metaDescription   String?
+  focusKeyword      String?
+  secondaryKeywords String?
+  canonicalUrl      String?
+  ogTitle           String?
+  ogDescription     String?
+  ogImageUrl        String?
+  robotsIndex       Boolean  @default(true)
+  updatedAt         DateTime @updatedAt
+}
+
+model PropertyDocument {
+  id         String   @id @default(uuid())
+  hotelId    String
+  hotel      Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  docType    String
+  fileName   String
+  fileUrl    String
+  status     String   @default("PENDING")
+  notes      String?
+  uploadedAt DateTime @default(now())
+
+  @@index([hotelId])
+  @@index([docType])
+}
+
+model HotelImage {
+  id           String   @id @default(uuid())
+  hotelId      String
+  hotel        Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  url          String
+  altText      String?
+  isCover      Boolean  @default(false)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([hotelId])
+}
+
+model HotelFacility {
+  id       String  @id @default(uuid())
+  hotelId  String
+  hotel    Hotel   @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  name     String
+  category String  @default("General")
+  icon     String?
+
+  @@index([hotelId])
+}
+
+model RoomType {
+  id               String   @id @default(uuid())
+  hotelId          String
+  hotel            Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  name             String
+  category         String   @default("DELUXE")
+  description      String
+  maxAdults        Int      @default(2)
+  maxChildren      Int      @default(1)
+  bedConfiguration String
+  sizeSqFt         Int?
+  amenities        String   @default("[]")
+  weekdayPrice     Float
+  weekendPrice     Float
+  extraGuestCharge Float    @default(0)
+  totalInventory   Int      @default(5)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  rooms       Room[]
+  images      RoomImage[]
+  inventories RoomInventory[]
+  rates       RoomRate[]
+  bookings    Booking[]
+
+  @@index([hotelId])
+  @@index([category])
+}
+
+model Room {
+  id         String   @id @default(uuid())
+  roomTypeId String
+  roomType   RoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  roomNumber String
+  floor      String?
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@unique([roomTypeId, roomNumber])
+}
+
+model RoomImage {
+  id           String   @id @default(uuid())
+  roomTypeId   String
+  roomType     RoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  url          String
+  altText      String?
+  displayOrder Int      @default(0)
+
+  @@index([roomTypeId])
+}
+
+model RoomInventory {
+  id             String   @id @default(uuid())
+  roomTypeId     String
+  roomType       RoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  date           DateTime
+  totalUnits     Int
+  availableUnits Int
+  heldUnits      Int      @default(0)
+  isBlocked      Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+
+  @@unique([roomTypeId, date])
+  @@index([date])
+}
+
+model RoomRate {
+  id          String   @id @default(uuid())
+  roomTypeId  String
+  roomType    RoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  label       String
+  startDate   DateTime
+  endDate     DateTime
+  nightlyRate Float
+  minStay     Int      @default(1)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@index([roomTypeId, startDate, endDate])
+}
+
+// ==========================================
+// ENQUIRIES, CRM & BOOKINGS
+// ==========================================
+
+model Enquiry {
+  id                  String        @id @default(uuid())
+  referenceCode       String        @unique
+  type                String
+  leadStatus          String        @default("NEW")
+  leadSource          String        @default("WEBSITE")
+  customerId          String?
+  customer            Customer?     @relation(fields: [customerId], references: [id])
+  destinationId       String?
+  destination         Destination?  @relation(fields: [destinationId], references: [id])
+  destinationText     String?
+  hotelId             String?
+  hotel               Hotel?        @relation(fields: [hotelId], references: [id])
+  weddingVenueId      String?
+  weddingVenue        WeddingVenue? @relation(fields: [weddingVenueId], references: [id])
+  banquetId           String?
+  banquet             Banquet?      @relation(fields: [banquetId], references: [id])
+  vendorId            String?
+  vendor              Vendor?       @relation(fields: [vendorId], references: [id])
+  assignedStaffId     String?
+  assignedStaff       Staff?        @relation("AssignedStaff", fields: [assignedStaffId], references: [id])
+  contactName         String
+  contactEmail        String
+  contactPhone        String
+  checkInDate         DateTime?
+  checkOutDate        DateTime?
+  eventDateRange      String?
+  adults              Int           @default(2)
+  children            Int           @default(0)
+  roomsRequested      Int           @default(1)
+  guestCount          Int?
+  weddingDays         Int?
+  approximateBudget   Float?
+  needsAccommodation  Boolean       @default(false)
+  needsCatering       Boolean       @default(false)
+  needsDecoration     Boolean       @default(false)
+  needsPhotography    Boolean       @default(false)
+  specialRequirements String?
+  followUpDate        DateTime?
+  internalNotes       String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  activities LeadActivity[]
+  booking    Booking?
+
+  @@index([type, leadStatus])
+  @@index([assignedStaffId])
+  @@index([referenceCode])
+}
+
+model LeadActivity {
+  id           String   @id @default(uuid())
+  enquiryId    String
+  enquiry      Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  staffId      String?
+  staff        Staff?   @relation(fields: [staffId], references: [id])
+  activityType String   @default("NOTE")
+  summary      String
+  createdAt    DateTime @default(now())
+
+  @@index([enquiryId])
+}
+
+model Booking {
+  id                 String    @id @default(uuid())
+  bookingCode        String    @unique
+  enquiryId          String?   @unique
+  enquiry            Enquiry?  @relation(fields: [enquiryId], references: [id])
+  customerId         String
+  customer           Customer  @relation(fields: [customerId], references: [id])
+  hotelId            String
+  hotel              Hotel     @relation(fields: [hotelId], references: [id])
+  roomTypeId         String?
+  roomType           RoomType? @relation(fields: [roomTypeId], references: [id])
+  status             String    @default("ENQUIRY_RECEIVED")
+  paymentStatus      String    @default("PENDING")
+  checkInDate        DateTime
+  checkOutDate       DateTime
+  nights             Int
+  roomsCount         Int       @default(1)
+  adults             Int       @default(2)
+  children           Int       @default(0)
+  roomSubtotal       Float
+  extraGuestCharges  Float     @default(0)
+  taxAmount          Float     @default(0)
+  discountAmount     Float     @default(0)
+  totalAmount        Float
+  commissionRate     Float
+  commissionAmount   Float
+  hotelPayableAmount Float
+  advancePaid        Float     @default(0)
+  balanceAmount      Float
+  currency           String    @default("INR")
+  specialRequests    String?
+  cancellationReason String?
+  partnerRemarks     String?
+  confirmedAt        DateTime?
+  cancelledAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  guests     BookingGuest[]
+  payments   BookingPayment[]
+  commission Commission?
+
+  @@index([customerId])
+  @@index([hotelId])
+  @@index([status])
+  @@index([checkInDate, checkOutDate])
+}
+
+model BookingGuest {
+  id        String  @id @default(uuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  fullName  String
+  age       Int?
+  idType    String?
+  isPrimary Boolean @default(false)
+}
+
+model BookingPayment {
+  id               String    @id @default(uuid())
+  bookingId        String
+  booking          Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  gateway          String    @default("RAZORPAY")
+  gatewayOrderId   String?
+  gatewayPaymentId String?
+  gatewaySignature String?
+  amount           Float
+  currency         String    @default("INR")
+  status           String    @default("PENDING")
+  paymentMethod    String?
+  isRefund         Boolean   @default(false)
+  verifiedAt       DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+
+  @@index([bookingId])
+  @@index([gatewayOrderId])
+}
+
+model Commission {
+  id               String      @id @default(uuid())
+  bookingId        String      @unique
+  booking          Booking     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  grossAmount      Float
+  commissionRate   Float
+  commissionAmount Float
+  hotelPayable     Float
+  settlementStatus String      @default("PENDING")
+  settlementId     String?
+  settlement       Settlement? @relation(fields: [settlementId], references: [id])
+  settledAt        DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}
+
+model Settlement {
+  id          String       @id @default(uuid())
+  partnerId   String
+  partner     HotelPartner @relation(fields: [partnerId], references: [id])
+  referenceNo String       @unique
+  totalAmount Float
+  status      String       @default("PENDING")
+  paidAt      DateTime?
+  notes       String?
+  commissions Commission[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+// ==========================================
+// WEDDINGS, BANQUETS & VENDORS
+// ==========================================
+
+model WeddingVenue {
+  id                   String      @id @default(uuid())
+  destinationId        String
+  destination          Destination @relation(fields: [destinationId], references: [id])
+  hotelId              String?
+  hotel                Hotel?      @relation(fields: [hotelId], references: [id])
+  name                 String
+  slug                 String      @unique
+  style                String
+  description          String
+  location             String
+  city                 String
+  state                String
+  guestCapacityMin     Int         @default(50)
+  guestCapacityMax     Int         @default(500)
+  roomCount            Int?
+  startingPackagePrice Float?
+  coverImageUrl        String?
+  galleryUrls          String      @default("[]")
+  highlights           String      @default("[]")
+  hasCatering          Boolean     @default(true)
+  hasDecoration        Boolean     @default(true)
+  isFeatured           Boolean     @default(false)
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  packages  WeddingPackage[]
+  enquiries Enquiry[]
+  events    Event[]
+
+  @@index([style])
+  @@index([destinationId])
+}
+
+model WeddingPackage {
+  id           String       @id @default(uuid())
+  venueId      String
+  venue        WeddingVenue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  name         String
+  durationDays Int          @default(2)
+  guestCount   Int
+  priceInr     Float
+  inclusions   String       @default("[]")
+  description  String?
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+}
+
+model WeddingPlanner {
+  id              String   @id @default(uuid())
+  name            String
+  slug            String   @unique
+  tagline         String?
+  bio             String
+  baseCity        String
+  serviceAreas    String   @default("[]")
+  yearsExperience Int      @default(5)
+  startingFeeInr  Float?
+  portfolioUrls   String   @default("[]")
+  coverImageUrl   String?
+  contactEmail    String?
+  contactPhone    String?
+  isFeatured      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Vendor {
+  id               String   @id @default(uuid())
+  userId           String?  @unique
+  user             User?    @relation(fields: [userId], references: [id])
+  businessName     String
+  slug             String   @unique
+  category         String
+  description      String
+  baseCity         String
+  state            String
+  serviceLocations String   @default("[]")
+  startingPrice    Float?
+  coverImageUrl    String?
+  portfolioUrls    String   @default("[]")
+  contactEmail     String?
+  contactPhone     String?
+  approvalStatus   String   @default("PENDING_APPROVAL")
+  isFeatured       Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  enquiries Enquiry[]
+
+  @@index([category])
+  @@index([approvalStatus])
+}
+
+model Banquet {
+  id               String   @id @default(uuid())
+  hotelId          String?
+  hotel            Hotel?   @relation(fields: [hotelId], references: [id])
+  name             String
+  slug             String   @unique
+  spaceType        String
+  city             String
+  state            String
+  description      String
+  seatingCapacity  Int
+  floatingCapacity Int
+  areaSqFt         Int?
+  startingPrice    Float?
+  eventTypes       String   @default("[]")
+  facilities       String   @default("[]")
+  coverImageUrl    String?
+  galleryUrls      String   @default("[]")
+  isFeatured       Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  enquiries Enquiry[]
+  events    Event[]
+
+  @@index([spaceType])
+  @@index([city, state])
+}
+
+model Event {
+  id             String        @id @default(uuid())
+  title          String
+  eventType      String
+  startDate      DateTime
+  endDate        DateTime
+  guestCount     Int
+  status         String        @default("SCHEDULED")
+  weddingVenueId String?
+  weddingVenue   WeddingVenue? @relation(fields: [weddingVenueId], references: [id])
+  banquetId      String?
+  banquet        Banquet?      @relation(fields: [banquetId], references: [id])
+  notes          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+// ==========================================
+// REVIEWS, NOTIFICATIONS, CMS, SEO & AUDIT
+// ==========================================
+
+model Review {
+  id         String   @id @default(uuid())
+  hotelId    String
+  hotel      Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  authorName String
+  rating     Int
+  title      String?
+  comment    String
+  source     String   @default("TRAVEL_MITRA_VERIFIED")
+  isApproved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([hotelId, isApproved])
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String    @default("INFO")
+  readAt    DateTime?
+  linkUrl   String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  metadata  String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model Blog {
+  id             String    @id @default(uuid())
+  title          String
+  slug           String    @unique
+  excerpt        String
+  content        String
+  coverImageUrl  String?
+  category       String
+  authorName     String    @default("Travel Mitra Editorial")
+  isPublished    Boolean   @default(false)
+  publishedAt    DateTime?
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model SEOSetting {
+  id             String   @id @default(uuid())
+  pageKey        String   @unique
+  title          String
+  description    String
+  canonicalUrl   String?
+  keywords       String   @default("[]")
+  ogImageUrl     String?
+  structuredData String?
+  updatedAt      DateTime @updatedAt
+}

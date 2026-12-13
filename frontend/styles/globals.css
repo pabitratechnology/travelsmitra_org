@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FBF7F0;
+    color: #181513;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply font-sans antialiased bg-ivory text-charcoal selection:bg-gold/25 selection:text-forest-dark leading-relaxed;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-serif tracking-tight font-semibold;
+  }
+
+  p {
+    @apply leading-relaxed;
+  }
+}
+
+@layer components {
+  .container-luxury {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-forest px-6 py-3 text-sm font-semibold tracking-wide text-white transition-all duration-200 hover:bg-forest-light focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 disabled:opacity-60;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold tracking-wide text-white shadow-sm transition-all duration-200 hover:bg-gold-dark focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2 disabled:opacity-60;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-forest/30 bg-transparent px-6 py-3 text-sm font-medium tracking-wide text-forest transition-all duration-200 hover:border-gold hover:text-gold-dark hover:bg-gold/5 focus:outline-none focus:ring-2 focus:ring-gold;
+  }
+
+  .input-luxury {
+    @apply w-full rounded-md border border-ivory-deep bg-white px-3.5 py-2.5 text-sm text-charcoal placeholder:text-muted/80 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20;
+  }
+
+  .label-luxury {
+    @apply block text-xs font-semibold uppercase tracking-wider text-forest mb-1.5;
+  }
+
+  .badge-gold {
+    @apply inline-flex items-center rounded-md bg-gold/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-gold-dark border border-gold/25;
+  }
+
+  .card-luxury {
+    @apply bg-white border border-ivory-deep/90 rounded-lg shadow-card transition-all duration-300;
+  }
+
+  .pattern-heritage {
+    background-image: radial-gradient(rgba(200, 107, 60, 0.14) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+}
+
+/* Live Floating Mini-Balloons & Ambient Color Glow Animations */
+@keyframes tmFloatRiseA {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.85;
+  }
+  35% {
+    transform: translate3d(22px, -40vh, 0) rotate(3deg);
+    opacity: 0.82;
+  }
+  70% {
+    transform: translate3d(-18px, -80vh, 0) rotate(-3deg);
+    opacity: 0.72;
+  }
+  92% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(10px, -118vh, 0) rotate(2deg);
+    opacity: 0;
+  }
+}
+
+@keyframes tmFloatRiseB {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(2deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.82;
+  }
+  38% {
+    transform: translate3d(-24px, -42vh, 0) rotate(-4deg);
+    opacity: 0.8;
+  }
+  72% {
+    transform: translate3d(18px, -82vh, 0) rotate(3deg);
+    opacity: 0.68;
+  }
+  92% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(-10px, -118vh, 0) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+@keyframes tmAuroraPulse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(24px, -16px, 0) scale(1.08);
+    opacity: 0.85;
+  }
+}
+
+.tm-balloon {
+  position: absolute;
+  bottom: -40px;
+  will-change: transform, opacity;
+}
+
+.float-sway-a {
+  animation-name: tmFloatRiseA;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.float-sway-b {
+  animation-name: tmFloatRiseB;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.ambient-aurora-gold {
+  animation: tmAuroraPulse 11s ease-in-out infinite;
+}
+
+.ambient-aurora-teal {
+  animation: tmAuroraPulse 14s ease-in-out infinite reverse;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

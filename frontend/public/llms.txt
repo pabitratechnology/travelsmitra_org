@@ -1,0 +1,30 @@
+# Travel Mitra
+
+> Travel Mitra is an Odisha-first, pan-India hospitality, hotel reservation, banquet hall, and destination wedding concierge platform operating on an enquiry-led, manual-confirmation booking model.
+
+## Core Services
+- Luxury hotels, beachfront resorts, heritage stays, and family hotel reservations
+- Destination wedding venues (beach, palace, garden, heritage, lagoon) and room blocks
+- Banquet halls, corporate summits, wedding receptions, and celebration venues
+- Curated wedding planners, decorators, caterers, photographers, and event vendors
+
+## Primary Destinations
+- Puri, Odisha (coastal beachfront resorts and sunset weddings)
+- Bhubaneswar, Odisha (five-star hotels, corporate stays, and grand banquet halls)
+- Konark, Odisha (heritage sandstone retreats along the Marine Drive)
+- Chilika, Odisha (lagoon-side luxury cottages and intimate gatherings)
+- Gopalpur, Odisha (quiet Bay of Bengal seaside escapes)
+- Goa & Udaipur, India (pan-India destination wedding hubs)
+
+## Booking Model
+Travel Mitra never falsely shows a room as available or confirmed without verification. Guests submit an enquiry (zero upfront charge), the concierge desk checks real-time availability directly with the partnered property, negotiates group/corporate rates where applicable, sends a written quotation, and confirms bookings only upon approval and verified payment.
+
+## Key Pages
+- Home: /
+- Hotels & Resorts: /hotels
+- Destination Weddings: /weddings
+- Banquet & Event Venues: /banquets
+- Planners & Vendors: /vendors
+- Hotel Partner Registration: /partner-register
+- Contact Concierge: /contact
+- FAQ: /faq

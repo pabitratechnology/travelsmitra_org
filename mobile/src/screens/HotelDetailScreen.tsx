@@ -1,0 +1,432 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { COLORS, formatInr } from '../theme/colors';
+import { mobileApi } from '../services/api';
+import { getHotelImageSource, resolveMediaUrl } from '../utils/media';
+import { useAuth } from '../context/AuthContext';
+
+export function HotelDetailScreen({ route }: any) {
+  const { slug } = route.params;
+  const { user } = useAuth();
+  const [hotel, setHotel] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+
+  const defaultIn = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+  const defaultOut = new Date(Date.now() + 9 * 86400000).toISOString().split('T')[0];
+
+  const [enquiryPurpose, setEnquiryPurpose] = useState<'STAY' | 'WEDDING' | 'CORPORATE'>('STAY');
+  const [checkInDate, setCheckInDate] = useState(defaultIn);
+  const [checkOutDate, setCheckOutDate] = useState(defaultOut);
+  const [name, setName] = useState(user?.fullName || '');
+  const [email, setEmail] = useState(user?.email || '');
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [guests, setGuests] = useState('2');
+  const [rooms, setRooms] = useState('1');
+  const [notes, setNotes] = useState('');
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await mobileApi.getHotelBySlug(slug);
+        setHotel(res?.data || null);
+      } catch {
+        setHotel(null);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [slug]);
+
+  const sendEnquiry = async () => {
+    if (!name.trim() || !email.trim() || !phone.trim()) {
+      Alert.alert('Missing Details', 'Please fill your name, email, and mobile number.');
+      return;
+    }
+    setSending(true);
+    try {
+      const purposePrefix =
+        enquiryPurpose === 'WEDDING'
+          ? '[Wedding / Event Enquiry] '
+          : enquiryPurpose === 'CORPORATE'
+            ? '[Corporate / MICE Group] '
+            : '';
+      const res = await mobileApi.submitHotelEnquiry({
+        hotelId: hotel.id,
+        destinationText: hotel.city,
+        checkInDate: checkInDate.trim() || defaultIn,
+        checkOutDate: checkOutDate.trim() || defaultOut,
+        adults: parseInt(guests, 10) || 2,
+        roomsRequested: parseInt(rooms, 10) || 1,
+        contactName: name.trim(),
+        contactEmail: email.trim(),
+        contactPhone: phone.trim(),
+        specialRequirements: `${purposePrefix}${notes.trim()}`.trim() || undefined,
+      });
+      Alert.alert(
+        'Enquiry Submitted!',
+        `Reference: ${res?.data?.referenceCode}\nOur concierge desk will verify live availability and share a written GST-inclusive quotation.`,
+      );
+      setNotes('');
+    } catch (err: any) {
+      Alert.alert('Error', err?.message || 'Could not submit enquiry.');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  if (loading) return <ActivityIndicator color={COLORS.teal} size="large" style={{ marginTop: 60 }} />;
+  if (!hotel) return <Text style={{ textAlign: 'center', marginTop: 60, color: COLORS.muted }}>Hotel not found.</Text>;
+
+  const gallerySources =
+    Array.isArray(hotel.images) && hotel.images.length > 0
+      ? hotel.images
+          .map((img: any) => resolveMediaUrl(img.url))
+          .filter(Boolean)
+          .map((uri: string) => ({ uri }))
+      : [getHotelImageSource(hotel)];
+
+  const activeImg = gallerySources[activePhotoIdx] || getHotelImageSource(hotel);
+  const rating = hotel.verifiedRating ? Number(hotel.verifiedRating).toFixed(1) : `${hotel.starRating || 4}.5`;
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 44 }}>
+      {/* Hero Gallery */}
+      <View style={styles.heroWrap}>
+        <Image source={activeImg} style={styles.heroImg} />
+        <View style={styles.heroBadges}>
+          <View style={styles.ratingBadge}>
+            <Text style={styles.ratingText}>{rating} ★</Text>
+          </View>
+          {hotel.hasWeddingFacilities && (
+            <View style={styles.featureBadge}>
+              <Text style={styles.featureBadgeText}>Wedding Ready</Text>
+            </View>
+          )}
+          {hotel.hasBanquetFacilities && (
+            <View style={styles.featureBadge}>
+              <Text style={styles.featureBadgeText}>Banquet Hall</Text>
+            </View>
+          )}
+        </View>
+      </View>
+
+      {/* Multi-angle Thumbnail Strip */}
+      {gallerySources.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thumbRow}>
+          {gallerySources.map((src: any, idx: number) => (
+            <TouchableOpacity
+              key={idx}
+              onPress={() => setActivePhotoIdx(idx)}
+              style={[styles.thumbWrap, activePhotoIdx === idx && styles.thumbActive]}
+            >
+              <Image source={src} style={styles.thumbImg} />
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      )}
+
+      <View style={styles.content}>
+        <Text style={styles.badge}>
+          {(hotel.category || 'HOTEL').replace(/_/g, ' ')} · {hotel.starRating || 4}-STAR
+        </Text>
+        <Text style={styles.title}>{hotel.name}</Text>
+        <Text style={styles.loc}>
+          <Ionicons name="location" size={13} color={COLORS.teal} /> {hotel.address}, {hotel.city}, {hotel.state}
+        </Text>
+
+        {/* Tariff & Quick Policy Strip */}
+        <View style={styles.tariffCard}>
+          <View>
+            <Text style={styles.tariffLabel}>Starting Tariff</Text>
+            <Text style={styles.price}>
+              {hotel.startingPrice ? formatInr(hotel.startingPrice) : '₹4,500'}
+              <Text style={styles.perNight}> / night</Text>
+            </Text>
+          </View>
+          <View style={styles.policyGroup}>
+            <Text style={styles.policyText}>Check-in: {hotel.checkInTime || '14:00'}</Text>
+            <Text style={styles.policyText}>Check-out: {hotel.checkOutTime || '11:00'}</Text>
+          </View>
+        </View>
+
+        {hotel.description && (
+          <View style={styles.box}>
+            <Text style={styles.boxTitle}>About This Property</Text>
+            <Text style={styles.desc}>{hotel.description}</Text>
+          </View>
+        )}
+
+        {/* Facilities */}
+        {Array.isArray(hotel.facilities) && hotel.facilities.length > 0 && (
+          <View style={styles.box}>
+            <Text style={styles.boxTitle}>Amenities &amp; Services</Text>
+            <View style={styles.facWrap}>
+              {hotel.facilities.map((f: any, idx: number) => (
+                <View key={f.id || idx} style={styles.facChip}>
+                  <Ionicons name="checkmark-circle" size={13} color={COLORS.teal} />
+                  <Text style={styles.facText}>{f.facility?.name || f.name || 'Amenity'}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* Room Categories */}
+        {Array.isArray(hotel.roomTypes) && hotel.roomTypes.length > 0 && (
+          <View style={styles.box}>
+            <Text style={styles.boxTitle}>Room Categories ({hotel.roomTypes.length})</Text>
+            {hotel.roomTypes.map((r: any) => (
+              <View key={r.id} style={styles.roomRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.roomName}>{r.name}</Text>
+                  <Text style={styles.roomMeta}>
+                    Max {r.maxAdults || 2} Adults · {r.bedType || 'King / Twin Bed'}
+                  </Text>
+                </View>
+                <Text style={styles.roomPrice}>{formatInr(r.weekdayPrice)}/nt</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Full Frontend-Style Enquiry Form */}
+        <View style={styles.formBox}>
+          <Text style={styles.formEyebrow}>ENQUIRY-LED RESERVATION</Text>
+          <Text style={styles.boxTitle}>Request Verified Quote</Text>
+          <Text style={styles.formSub}>
+            Zero upfront fee. We verify live room availability directly with {hotel.name} before confirming.
+          </Text>
+
+          {/* Purpose Pills */}
+          <View style={styles.purposeRow}>
+            {[
+              { id: 'STAY' as const, label: 'Room Stay' },
+              { id: 'WEDDING' as const, label: 'Wedding / Event' },
+              { id: 'CORPORATE' as const, label: 'Corporate' },
+            ].map((p) => {
+              const active = enquiryPurpose === p.id;
+              return (
+                <TouchableOpacity
+                  key={p.id}
+                  onPress={() => setEnquiryPurpose(p.id)}
+                  style={[styles.purposePill, active && styles.purposePillActive]}
+                >
+                  <Text style={[styles.purposeText, active && styles.purposeTextActive]}>{p.label}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <View style={styles.row2}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.fieldLabel}>Check-In (YYYY-MM-DD)</Text>
+              <TextInput
+                value={checkInDate}
+                onChangeText={setCheckInDate}
+                placeholder="YYYY-MM-DD"
+                style={styles.input}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.fieldLabel}>Check-Out (YYYY-MM-DD)</Text>
+              <TextInput
+                value={checkOutDate}
+                onChangeText={setCheckOutDate}
+                placeholder="YYYY-MM-DD"
+                style={styles.input}
+              />
+            </View>
+          </View>
+
+          <View style={styles.row2}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.fieldLabel}>Guests</Text>
+              <TextInput
+                value={guests}
+                onChangeText={setGuests}
+                placeholder="2"
+                keyboardType="number-pad"
+                style={styles.input}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.fieldLabel}>Rooms</Text>
+              <TextInput
+                value={rooms}
+                onChangeText={setRooms}
+                placeholder="1"
+                keyboardType="number-pad"
+                style={styles.input}
+              />
+            </View>
+          </View>
+
+          <Text style={styles.fieldLabel}>Full Name *</Text>
+          <TextInput value={name} onChangeText={setName} placeholder="Enter your full name" style={styles.input} />
+
+          <Text style={styles.fieldLabel}>Email Address *</Text>
+          <TextInput
+            value={email}
+            onChangeText={setEmail}
+            placeholder="you@example.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            style={styles.input}
+          />
+
+          <Text style={styles.fieldLabel}>Mobile / WhatsApp Number *</Text>
+          <TextInput
+            value={phone}
+            onChangeText={setPhone}
+            placeholder="+91 98765 43210"
+            keyboardType="phone-pad"
+            style={styles.input}
+          />
+
+          <Text style={styles.fieldLabel}>Special Requirements / Event Notes</Text>
+          <TextInput
+            value={notes}
+            onChangeText={setNotes}
+            placeholder="Meal plan, airport transfer, hall capacity, bridal suite..."
+            multiline
+            style={[styles.input, { height: 76, textAlignVertical: 'top', paddingTop: 10 }]}
+          />
+
+          <TouchableOpacity onPress={sendEnquiry} disabled={sending} style={styles.submitBtn}>
+            <Text style={styles.submitText}>
+              {sending ? 'Submitting Enquiry...' : 'Request Verified Quote  →'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#F4F7FA' },
+  heroWrap: { position: 'relative' },
+  heroImg: { width: '100%', height: 235, resizeMode: 'cover' },
+  heroBadges: {
+    position: 'absolute',
+    bottom: 12,
+    left: 14,
+    flexDirection: 'row',
+    gap: 6,
+  },
+  ratingBadge: { backgroundColor: '#16A34A', borderRadius: 7, paddingHorizontal: 8, paddingVertical: 4 },
+  ratingText: { color: COLORS.white, fontSize: 11, fontWeight: '900' },
+  featureBadge: { backgroundColor: 'rgba(20, 44, 62, 0.85)', borderRadius: 7, paddingHorizontal: 8, paddingVertical: 4 },
+  featureBadgeText: { color: COLORS.gold, fontSize: 11, fontWeight: '800' },
+  thumbRow: { paddingHorizontal: 14, paddingTop: 10, gap: 8 },
+  thumbWrap: { width: 64, height: 48, borderRadius: 8, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
+  thumbActive: { borderColor: COLORS.teal },
+  thumbImg: { width: '100%', height: '100%' },
+  content: { padding: 14, gap: 10 },
+  badge: { color: COLORS.teal, fontSize: 10.5, fontWeight: '800', letterSpacing: 1 },
+  title: { fontSize: 22, fontWeight: '900', color: COLORS.navy },
+  loc: { fontSize: 12.5, color: COLORS.muted },
+  tariffCard: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  tariffLabel: { fontSize: 10.5, color: COLORS.muted, fontWeight: '700' },
+  price: { fontSize: 19, fontWeight: '900', color: COLORS.navy },
+  perNight: { fontSize: 12, fontWeight: '500', color: COLORS.muted },
+  policyGroup: { alignItems: 'flex-end', gap: 2 },
+  policyText: { fontSize: 11, fontWeight: '700', color: COLORS.teal },
+  box: {
+    backgroundColor: COLORS.white,
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 8,
+  },
+  boxTitle: { fontSize: 15.5, fontWeight: '900', color: COLORS.navy },
+  desc: { fontSize: 13, color: COLORS.text, lineHeight: 20 },
+  facWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  facChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#F1F5F9',
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  facText: { fontSize: 11.5, fontWeight: '700', color: COLORS.navy },
+  roomRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+  },
+  roomName: { fontSize: 13.5, fontWeight: '800', color: COLORS.navy },
+  roomMeta: { fontSize: 11, color: COLORS.muted, marginTop: 2 },
+  roomPrice: { fontSize: 13.5, fontWeight: '900', color: COLORS.teal },
+  formBox: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 15,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    gap: 8,
+  },
+  formEyebrow: { fontSize: 10, fontWeight: '800', color: COLORS.goldDark, letterSpacing: 1.1 },
+  formSub: { fontSize: 11.5, color: COLORS.muted, lineHeight: 16, marginBottom: 4 },
+  purposeRow: { flexDirection: 'row', gap: 7, marginBottom: 4 },
+  purposePill: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  purposePillActive: { backgroundColor: COLORS.navy, borderColor: COLORS.navy },
+  purposeText: { fontSize: 11, fontWeight: '800', color: COLORS.navy },
+  purposeTextActive: { color: COLORS.white },
+  row2: { flexDirection: 'row', gap: 10 },
+  fieldLabel: { fontSize: 11, fontWeight: '800', color: COLORS.navy, marginTop: 2 },
+  input: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 13,
+    color: COLORS.navy,
+  },
+  submitBtn: {
+    backgroundColor: '#BD8E45',
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  submitText: { color: COLORS.white, fontWeight: '900', fontSize: 14 },
+});

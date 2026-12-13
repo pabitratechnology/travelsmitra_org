@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Travels Mitra",
+    "slug": "travels-mitra",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#142C3E",
+    "splash": {
+      "backgroundColor": "#142C3E",
+      "resizeMode": "contain"
+    },
+    "android": {
+      "package": "com.travelsmitra.app",
+      "versionCode": 1,
+      "usesCleartextTraffic": true,
+      "adaptiveIcon": {
+        "backgroundColor": "#142C3E"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.travelsmitra.app",
+      "supportsTablet": true
+    }
+  }
+}
