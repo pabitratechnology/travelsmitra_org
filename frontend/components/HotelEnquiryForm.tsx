@@ -29,6 +29,14 @@ interface HotelEnquiryFormProps {
 
 export function HotelEnquiryForm({ hotelId, hotelName, destinationText }: HotelEnquiryFormProps) {
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
+  const [acceptedSummary, setAcceptedSummary] = useState<{
+    contactName: string;
+    contactEmail: string;
+    checkInDate: string;
+    checkOutDate: string;
+    adults: number;
+    roomsRequested: number;
+  } | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -50,6 +58,14 @@ export function HotelEnquiryForm({ hotelId, hotelName, destinationText }: HotelE
         destinationText: destinationText || hotelName,
       });
       setReferenceCode(res.data.referenceCode);
+      setAcceptedSummary({
+        contactName: values.contactName,
+        contactEmail: values.contactEmail,
+        checkInDate: values.checkInDate,
+        checkOutDate: values.checkOutDate,
+        adults: values.adults,
+        roomsRequested: values.roomsRequested,
+      });
       reset();
     } catch (err) {
       setServerError((err as Error).message || 'Could not submit enquiry. Please try again.');
@@ -58,21 +74,56 @@ export function HotelEnquiryForm({ hotelId, hotelName, destinationText }: HotelE
 
   if (referenceCode) {
     return (
-      <div className="bg-ivory border border-gold/50 rounded-sm p-6 text-center space-y-3">
-        <CheckCircle2 className="h-10 w-10 text-forest mx-auto" />
-        <h4 className="font-serif text-2xl text-forest">Enquiry Received</h4>
-        <p className="text-sm text-charcoal">
-          Reference ID: <strong className="font-mono text-forest">{referenceCode}</strong>
+      <div className="bg-ivory border border-gold/60 rounded-xl p-6 space-y-4 shadow-sm">
+        <div className="text-center space-y-2">
+          <div className="h-12 w-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+            <CheckCircle2 className="h-7 w-7" />
+          </div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-700">
+            Booking Enquiry Accepted
+          </p>
+          <h4 className="font-serif text-2xl text-forest">Request Confirmed &amp; Logged</h4>
+          <p className="text-sm text-charcoal">
+            Reference ID: <strong className="font-mono text-forest">{referenceCode}</strong>
+          </p>
+        </div>
+
+        {acceptedSummary && (
+          <div className="rounded-lg bg-white border border-ivory-deep p-3.5 text-xs space-y-1.5 text-charcoal">
+            <div className="flex justify-between">
+              <span className="text-muted">Guest:</span>
+              <span className="font-bold text-forest">{acceptedSummary.contactName}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">Property:</span>
+              <span className="font-bold text-forest">{hotelName || destinationText || 'Selected Stay'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">Dates:</span>
+              <span className="font-semibold">{acceptedSummary.checkInDate} → {acceptedSummary.checkOutDate}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">Occupancy:</span>
+              <span className="font-semibold">{acceptedSummary.adults} Guests · {acceptedSummary.roomsRequested} Room(s)</span>
+            </div>
+          </div>
+        )}
+
+        <p className="text-xs text-muted leading-relaxed text-center">
+          A copy has been emailed to <strong>{acceptedSummary?.contactEmail || 'your inbox'}</strong> and our booking desk (<strong>hoteltravelmitra@gmail.com</strong>). For urgent confirmation, call{' '}
+          <a href="tel:+918926256472" className="font-bold text-forest hover:underline">+91 89262 56472</a> or{' '}
+          <a href="tel:+918339015475" className="font-bold text-forest hover:underline">+91 83390 15475</a>.
         </p>
-        <p className="text-xs text-muted leading-relaxed">
-          Our hospitality desk is verifying live availability and preparing your tailored quotation. No booking is confirmed until approved in writing.
-        </p>
+
         <button
           type="button"
-          onClick={() => setReferenceCode(null)}
-          className="btn-outline py-2 px-4 text-xs mt-2"
+          onClick={() => {
+            setReferenceCode(null);
+            setAcceptedSummary(null);
+          }}
+          className="btn-gold w-full py-2.5 text-xs font-bold uppercase tracking-wider"
         >
-          Submit Another Enquiry
+          Accept &amp; Submit Another Enquiry
         </button>
       </div>
     );

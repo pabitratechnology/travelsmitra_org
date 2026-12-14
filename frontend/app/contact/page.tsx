@@ -84,7 +84,7 @@ export default function ContactPage() {
                   {isPartner ? 'Partner Desk Email' : 'Guest Reservations Email'}
                 </p>
                 <p className="text-sm text-muted">
-                  {isPartner ? 'partners@hoteltravelmitra.com' : 'concierge@hoteltravelmitra.com'}
+                  {isPartner ? 'hoteltravelmitra@gmail.com' : 'hoteltravelmitra@gmail.com'}
                 </p>
               </div>
             </div>

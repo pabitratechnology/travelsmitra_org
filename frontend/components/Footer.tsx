@@ -151,7 +151,17 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2 text-xs text-ivory/80">
                 <Mail className="h-3.5 w-3.5 text-gold shrink-0" />
-                <span className="whitespace-nowrap">concierge@hoteltravelmitra.com</span>
+                <a href="mailto:hoteltravelmitra@gmail.com" className="whitespace-nowrap hover:text-gold transition-colors">
+                  hoteltravelmitra@gmail.com
+                </a>
+              </li>
+              <li className="flex items-center gap-2 text-xs text-ivory/80">
+                <span className="text-gold font-bold">Tel:</span>
+                <span>
+                  <a href="tel:+918926256472" className="hover:text-gold transition-colors">+91 89262 56472</a>
+                  {' · '}
+                  <a href="tel:+918339015475" className="hover:text-gold transition-colors">+91 83390 15475</a>
+                </span>
               </li>
               <li className="flex items-center gap-2 text-xs text-ivory/80">
                 <Clock className="h-3.5 w-3.5 text-gold shrink-0" />

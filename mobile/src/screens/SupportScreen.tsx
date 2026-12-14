@@ -84,8 +84,12 @@ export function SupportScreen({ route }: any) {
         <View style={styles.hqRow}>
           <Ionicons name="mail-outline" size={16} color={COLORS.gold} />
           <Text style={styles.hqText}>
-            {isPartner ? 'partners@hoteltravelmitra.com (4h Priority SLA)' : 'concierge@hoteltravelmitra.com (24h SLA)'}
+            {isPartner ? 'hoteltravelmitra@gmail.com (4h Priority SLA)' : 'hoteltravelmitra@gmail.com (24h SLA)'}
           </Text>
+        </View>
+        <View style={styles.hqRow}>
+          <Ionicons name="call-outline" size={16} color={COLORS.gold} />
+          <Text style={styles.hqText}>+91 89262 56472 · +91 83390 15475</Text>
         </View>
         <View style={styles.hqRow}>
           <Ionicons name="time-outline" size={16} color={COLORS.gold} />

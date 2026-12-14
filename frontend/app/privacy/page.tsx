@@ -7,7 +7,7 @@ export default function PrivacyPage() {
       <div className="bg-white border border-ivory-deep rounded-sm p-8 space-y-4 text-sm text-charcoal leading-relaxed">
         <p>Hotel Travel Mitra collects only the contact, travel, and business verification details necessary to process hotel enquiries, destination wedding proposals, partner onboarding, and confirmed reservations.</p>
         <p>Passwords and email OTP verification codes are strictly hashed prior to storage. We never sell personal customer or partner data to unauthorized third parties.</p>
-        <p>For data access or deletion requests, contact concierge@hoteltravelmitra.com.</p>
+        <p>For data access or deletion requests, contact hoteltravelmitra@gmail.com.</p>
       </div>
     </div>
   );

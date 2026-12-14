@@ -3,6 +3,8 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Linking,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -36,6 +38,7 @@ export function HotelDetailScreen({ route }: any) {
   const [rooms, setRooms] = useState('1');
   const [notes, setNotes] = useState('');
   const [sending, setSending] = useState(false);
+  const [acceptedRef, setAcceptedRef] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -75,10 +78,7 @@ export function HotelDetailScreen({ route }: any) {
         contactPhone: phone.trim(),
         specialRequirements: `${purposePrefix}${notes.trim()}`.trim() || undefined,
       });
-      Alert.alert(
-        'Enquiry Submitted!',
-        `Reference: ${res?.data?.referenceCode}\nOur concierge desk will verify live availability and share a written GST-inclusive quotation.`,
-      );
+      setAcceptedRef(res?.data?.referenceCode || 'TM-ENQ');
       setNotes('');
     } catch (err: any) {
       Alert.alert('Error', err?.message || 'Could not submit enquiry.');
@@ -312,6 +312,61 @@ export function HotelDetailScreen({ route }: any) {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Booking / Enquiry Accepted Modal */}
+      <Modal
+        visible={Boolean(acceptedRef)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setAcceptedRef(null)}
+      >
+        <View style={styles.acceptBackdrop}>
+          <View style={styles.acceptCard}>
+            <View style={styles.acceptIconWrap}>
+              <Ionicons name="checkmark-circle" size={44} color="#16A34A" />
+            </View>
+            <Text style={styles.acceptEyebrow}>BOOKING ENQUIRY ACCEPTED</Text>
+            <Text style={styles.acceptTitle}>Request Confirmed &amp; Logged</Text>
+            <Text style={styles.acceptRef}>Reference: {acceptedRef}</Text>
+
+            <View style={styles.acceptSummary}>
+              <Text style={styles.acceptLine}>Property: {hotel.name}</Text>
+              <Text style={styles.acceptLine}>
+                Dates: {checkInDate} → {checkOutDate}
+              </Text>
+              <Text style={styles.acceptLine}>
+                Guests: {guests} · Rooms: {rooms}
+              </Text>
+              <Text style={styles.acceptLine}>Email Sent To: {email}</Text>
+            </View>
+
+            <Text style={styles.acceptSub}>
+              Our concierge team (hoteltravelmitra@gmail.com) is verifying live availability with the property.
+            </Text>
+
+            <View style={styles.callRow}>
+              <TouchableOpacity
+                onPress={() => Linking.openURL('tel:+918926256472')}
+                style={styles.callBtn}
+              >
+                <Ionicons name="call-outline" size={14} color={COLORS.navy} />
+                <Text style={styles.callBtnText}>89262 56472</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => Linking.openURL('tel:+918339015475')}
+                style={styles.callBtn}
+              >
+                <Ionicons name="call-outline" size={14} color={COLORS.navy} />
+                <Text style={styles.callBtnText}>83390 15475</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity onPress={() => setAcceptedRef(null)} style={styles.acceptBtn}>
+              <Text style={styles.acceptBtnText}>Accept &amp; Continue</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
@@ -429,4 +484,62 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   submitText: { color: COLORS.white, fontWeight: '900', fontSize: 14 },
+  acceptBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 18,
+  },
+  acceptCard: {
+    width: '100%',
+    backgroundColor: COLORS.white,
+    borderRadius: 20,
+    padding: 20,
+    alignItems: 'center',
+    gap: 8,
+  },
+  acceptIconWrap: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: '#DCFCE7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  acceptEyebrow: { fontSize: 10, fontWeight: '900', color: '#16A34A', letterSpacing: 1.3 },
+  acceptTitle: { fontSize: 19, fontWeight: '900', color: COLORS.navy, textAlign: 'center' },
+  acceptRef: { fontSize: 13, fontWeight: '800', color: COLORS.teal },
+  acceptSummary: {
+    width: '100%',
+    backgroundColor: '#F8FAFC',
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 4,
+    marginTop: 4,
+  },
+  acceptLine: { fontSize: 12.5, fontWeight: '700', color: COLORS.navy },
+  acceptSub: { fontSize: 11.5, color: COLORS.muted, textAlign: 'center', lineHeight: 16, marginTop: 2 },
+  callRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  callBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#F1F5F9',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  callBtnText: { fontSize: 12, fontWeight: '800', color: COLORS.navy },
+  acceptBtn: {
+    width: '100%',
+    backgroundColor: COLORS.navy,
+    borderRadius: 12,
+    paddingVertical: 13,
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  acceptBtnText: { color: COLORS.white, fontSize: 13.5, fontWeight: '900' },
 });

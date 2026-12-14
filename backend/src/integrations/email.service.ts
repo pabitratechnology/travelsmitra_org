@@ -92,34 +92,104 @@ export class EmailService {
     contactName: string,
     referenceCode: string,
     enquiryType: string,
+    details?: {
+      hotelName?: string | null;
+      destinationText?: string | null;
+      checkInDate?: string | null;
+      checkOutDate?: string | null;
+      adults?: number | null;
+      roomsRequested?: number | null;
+      contactPhone?: string | null;
+      specialRequirements?: string | null;
+    },
   ): Promise<boolean> {
-    const subject = `Enquiry Received — ${referenceCode} | Travel Mitra`;
+    const subject = `Booking Enquiry Received — ${referenceCode} | Hotel Travel Mitra`;
     const html = `
       <div style="font-family: Arial, sans-serif; background:#F7F4EC; padding:28px; color:#252B29;">
-        <div style="max-width:560px; margin:0 auto; background:#FFFFFF; border:1px solid #E5DFD2; padding:28px;">
-          <h2 style="font-family: Georgia, serif; color:#173E35; margin:0 0 6px;">Travel Mitra</h2>
-          <p style="color:#858B87; font-size:12px; margin:0 0 20px;">Ref: ${referenceCode}</p>
+        <div style="max-width:580px; margin:0 auto; background:#FFFFFF; border:1px solid #E5DFD2; border-top:4px solid #C6A15B; padding:28px;">
+          <h2 style="font-family: Georgia, serif; color:#142C3E; margin:0 0 6px;">Hotel Travel Mitra</h2>
+          <p style="color:#858B87; font-size:12px; margin:0 0 20px;">Ref: <strong>${referenceCode}</strong> · ${enquiryType}</p>
           <p>Dear ${contactName},</p>
           <p style="font-size:14px; line-height:1.6;">
-            Thank you for submitting your <strong>${enquiryType}</strong> enquiry with Travel Mitra.
+            Thank you for submitting your <strong>${enquiryType}</strong> enquiry with Hotel Travel Mitra.
             Our hospitality desk is checking live availability and negotiating the best tariff with the property.
             You will receive a tailored quotation shortly.
           </p>
-          <p style="font-size:13px; color:#858B87; margin-top:20px;">
+          ${
+            details?.hotelName || details?.destinationText
+              ? `<p style="font-size:13px; background:#FAF8F4; padding:12px; border-left:3px solid #087E83;">
+                  <strong>Property / Destination:</strong> ${details.hotelName || details.destinationText}<br/>
+                  ${details.checkInDate ? `<strong>Check-In:</strong> ${details.checkInDate} · <strong>Check-Out:</strong> ${details.checkOutDate || ''}<br/>` : ''}
+                  ${details.adults ? `<strong>Guests:</strong> ${details.adults} · <strong>Rooms:</strong> ${details.roomsRequested || 1}` : ''}
+                </p>`
+              : ''
+          }
+          <p style="font-size:12px; color:#142C3E; margin-top:16px;">
+            Need urgent assistance? Call <strong>+91 89262 56472</strong> / <strong>+91 83390 15475</strong> or reply to <strong>hoteltravelmitra@gmail.com</strong>.
+          </p>
+          <p style="font-size:12px; color:#858B87; margin-top:12px;">
             Note: No reservation is confirmed until availability is verified and confirmed in writing.
           </p>
         </div>
       </div>
     `;
-    return this.sendEmail({ to, subject, html });
+
+    const adminEmails = this.getBookingAdminEmails();
+    const adminHtml = `
+      <div style="font-family: Arial, sans-serif; background:#F4F6F8; padding:24px; color:#1F2933;">
+        <div style="max-width:600px; margin:0 auto; background:#FFFFFF; border:1px solid #D9E2EC; border-top:4px solid #087E83; padding:26px;">
+          <h2 style="margin:0 0 4px; color:#142C3E;">New ${enquiryType} Booking Enquiry</h2>
+          <p style="margin:0 0 16px; color:#627D98; font-size:12px;">Reference: <strong>${referenceCode}</strong></p>
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <tr><td style="padding:7px 10px; border-bottom:1px solid #EEE; color:#627D98; width:150px;">Guest Name</td><td style="padding:7px 10px; border-bottom:1px solid #EEE; font-weight:bold;">${contactName}</td></tr>
+            <tr><td style="padding:7px 10px; border-bottom:1px solid #EEE; color:#627D98;">Guest Email</td><td style="padding:7px 10px; border-bottom:1px solid #EEE;">${to}</td></tr>
+            <tr><td style="padding:7px 10px; border-bottom:1px solid #EEE; color:#627D98;">Mobile Number</td><td style="padding:7px 10px; border-bottom:1px solid #EEE; font-weight:bold;">${details?.contactPhone || '—'}</td></tr>
+            <tr><td style="padding:7px 10px; border-bottom:1px solid #EEE; color:#627D98;">Property / City</td><td style="padding:7px 10px; border-bottom:1px solid #EEE; font-weight:bold;">${details?.hotelName || details?.destinationText || '—'}</td></tr>
+            <tr><td style="padding:7px 10px; border-bottom:1px solid #EEE; color:#627D98;">Dates</td><td style="padding:7px 10px; border-bottom:1px solid #EEE;">${details?.checkInDate || '—'} → ${details?.checkOutDate || '—'}</td></tr>
+            <tr><td style="padding:7px 10px; border-bottom:1px solid #EEE; color:#627D98;">Guests / Rooms</td><td style="padding:7px 10px; border-bottom:1px solid #EEE;">${details?.adults || 2} Guests · ${details?.roomsRequested || 1} Room(s)</td></tr>
+            ${details?.specialRequirements ? `<tr><td style="padding:7px 10px; border-bottom:1px solid #EEE; color:#627D98;">Notes</td><td style="padding:7px 10px; border-bottom:1px solid #EEE;">${details.specialRequirements}</td></tr>` : ''}
+          </table>
+        </div>
+      </div>
+    `;
+
+    await Promise.all([
+      this.sendEmail({
+        to,
+        subject,
+        html,
+        text: `Thank you ${contactName}. Your Hotel Travel Mitra ${enquiryType} enquiry (${referenceCode}) has been received. Call +91 89262 56472 / +91 83390 15475 for urgent help.`,
+      }),
+      ...adminEmails.map((adminTo) =>
+        this.sendEmail({
+          to: adminTo,
+          subject: `[NEW BOOKING ENQUIRY] ${referenceCode} — ${details?.hotelName || details?.destinationText || enquiryType} (${contactName})`,
+          html: adminHtml,
+          text: `New ${enquiryType} enquiry ${referenceCode} from ${contactName} (${to}, ${details?.contactPhone || ''}) for ${details?.hotelName || details?.destinationText || ''}.`,
+        }),
+      ),
+    ]);
+    return true;
+  }
+
+  getBookingAdminEmails(): string[] {
+    const raw =
+      process.env.ADMIN_NOTIFICATION_EMAILS ||
+      'analyticspabitratech@gmail.com,hoteltravelmitra@gmail.com';
+    const set = new Set(
+      raw
+        .split(',')
+        .map((e) => e.trim())
+        .filter(Boolean),
+    );
+    const smtpUser = this.config.get<string>('smtp.user');
+    if (smtpUser && !smtpUser.includes('YOUR_GMAIL')) set.add(smtpUser);
+    return Array.from(set);
   }
 
   getAdminSupportEmail(): string | null {
-    return (
-      process.env.SUPPORT_ADMIN_EMAIL ||
-      this.config.get<string>('smtp.user') ||
-      null
-    );
+    const list = this.getBookingAdminEmails();
+    return list.length > 0 ? list.join(', ') : null;
   }
 
   async sendSupportTicketEmails(params: {

@@ -51,7 +51,7 @@ const HOME_STRUCTURED_DATA = {
       description:
         'Odisha-first, pan-India hospitality concierge for luxury hotel bookings, beachfront resorts, banquet halls, and destination weddings.',
       areaServed: ['Odisha', 'Puri', 'Bhubaneswar', 'Konark', 'Chilika', 'Gopalpur', 'Goa', 'India'],
-      email: 'concierge@hoteltravelmitra.com',
+      email: 'hoteltravelmitra@gmail.com',
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Bhubaneswar',

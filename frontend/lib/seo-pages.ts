@@ -430,6 +430,22 @@ export function getAllSeoPages(): SeoLandingPage[] {
     'banquet halls with price per plate in India',
     'multi day destination wedding resorts with room blocks',
     'best honeymoon resorts and private pool villas in India',
+    'hotels near me',
+    'online room booking',
+    'best hotel deals today',
+    'cheap hotels in Bhubaneswar',
+    'best couple friendly hotels in Puri',
+    'budget resorts in Puri near sea beach',
+    '5 star hotels near Bhubaneswar airport',
+    'marriage mandap in Bhubaneswar',
+    'conference hall booking in Bhubaneswar',
+    'honeymoon resorts in Odisha',
+    'weekend getaway resorts near Bhubaneswar',
+    'family resorts in Chilika',
+    'luxury hotels in Goa',
+    'resorts in Udaipur for wedding',
+    'banquet halls near me',
+    'Hotel Travel Mitra contact number',
   ];
 
   for (const kw of ALTERNATIVE_AND_PAN_INDIA_KEYWORDS) {

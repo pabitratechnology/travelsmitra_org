@@ -52,7 +52,7 @@ const ABOUT_SCHEMA = {
     '@type': 'Organization',
     name: 'Hotel Travel Mitra',
     url: siteUrl,
-    email: 'concierge@hoteltravelmitra.com',
+    email: 'hoteltravelmitra@gmail.com',
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Bhubaneswar',
@@ -554,7 +554,7 @@ export default function AboutPage() {
                   <MapPin className="h-4 w-4 text-amber-300" /> Bhubaneswar &amp; Puri, Odisha
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Mail className="h-4 w-4 text-amber-300" /> concierge@hoteltravelmitra.com
+                  <Mail className="h-4 w-4 text-amber-300" /> hoteltravelmitra@gmail.com
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="h-4 w-4 text-amber-300" /> 9:00 AM – 8:30 PM IST

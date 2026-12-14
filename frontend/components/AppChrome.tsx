@@ -8,6 +8,7 @@ import { Footer } from '@/components/Footer';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { NavigationProgress } from '@/components/NavigationProgress';
 import { AmbientFloatLayer } from '@/components/AmbientFloatLayer';
+import { InstallAppBanner } from '@/components/InstallAppBanner';
 
 export function AppChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -33,6 +34,7 @@ export function AppChrome({ children }: { children: ReactNode }) {
       <AmbientFloatLayer />
       <Navbar />
       <Breadcrumbs />
+      <InstallAppBanner />
       <main className="flex-1 pb-20 lg:pb-0">{children}</main>
       <Footer />
       <MobileBottomNav />

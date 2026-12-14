@@ -60,6 +60,16 @@ export class EnquiriesService {
       enquiry.contactName,
       referenceCode,
       'Hotel Reservation',
+      {
+        hotelName: enquiry.hotel?.name,
+        destinationText: enquiry.destinationText || enquiry.hotel?.city,
+        checkInDate: checkIn.toISOString().slice(0, 10),
+        checkOutDate: checkOut.toISOString().slice(0, 10),
+        adults: enquiry.adults,
+        roomsRequested: enquiry.roomsRequested,
+        contactPhone: enquiry.contactPhone,
+        specialRequirements: enquiry.specialRequirements,
+      },
     );
 
     return {

@@ -1,0 +1,23 @@
+{
+  "name": "Hotel Travel Mitra",
+  "short_name": "Hotel Mitra",
+  "description": "Luxury hotel bookings, beachfront resorts, banquet halls, and destination weddings across India and Odisha.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF7F0",
+  "theme_color": "#142C3E",
+  "icons": [
+    {
+      "src": "/images/logo-travel-mitra.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/logo-travel-mitra.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
