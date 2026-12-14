@@ -2,7 +2,12 @@ import type { MetadataRoute } from 'next';
 import { getAllSeoPages } from '@/lib/seo-pages';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.hoteltravelmitra.com';
-const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+const apiBase =
+  process.env.INTERNAL_API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  'http://127.0.0.1:4000/api/v1';
+
+export const revalidate = 3600;
 
 async function fetchLiveHotelSlugs(): Promise<Array<{ slug: string; updatedAt?: string }>> {
   const results: Array<{ slug: string; updatedAt?: string }> = [];

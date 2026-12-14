@@ -409,6 +409,33 @@ export function getAllSeoPages(): SeoLandingPage[] {
     }
   }
 
+  const ALTERNATIVE_AND_PAN_INDIA_KEYWORDS = [
+    'Hotel Travel Mitra',
+    'Travel Mitra hotels',
+    'Travels Mitra booking',
+    'Hotel Travel Mitra Odisha',
+    'Hotel Travel Mitra destination weddings',
+    'hotels in India',
+    'best hotel booking website in India',
+    'book luxury hotels online India',
+    '5 star resorts in India',
+    'beachfront resorts in India',
+    'heritage palace hotels in India',
+    'all inclusive destination wedding packages in India',
+    'NRI destination wedding venues in India',
+    'corporate offsite resorts and MICE venues in India',
+    'couple friendly luxury boutique hotels in India',
+    'family vacation resorts near beach in India',
+    'last minute hotel deals and offers in India',
+    'banquet halls with price per plate in India',
+    'multi day destination wedding resorts with room blocks',
+    'best honeymoon resorts and private pool villas in India',
+  ];
+
+  for (const kw of ALTERNATIVE_AND_PAN_INDIA_KEYWORDS) {
+    pushPage(kw, 'Pan-India & Alternative Search Guides', 'India');
+  }
+
   cachedPages = pages;
   cachedMap = map;
   return pages;

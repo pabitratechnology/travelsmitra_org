@@ -1,4 +1,14 @@
+import type { Metadata } from 'next';
 import { SectionHeading } from '@/components/SectionHeading';
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.hoteltravelmitra.com';
+
+export const metadata: Metadata = {
+  title: 'Frequently Asked Questions | Hotel Booking & Weddings — Hotel Travel Mitra',
+  description:
+    'Answers to common questions about Hotel Travel Mitra enquiry-led hotel reservations, wedding room blocks, GST invoicing, and partner registration.',
+  alternates: { canonical: `${siteUrl}/faq` },
+};
 
 const FAQS = [
   {
