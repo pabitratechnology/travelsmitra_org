@@ -1,30 +1,35 @@
-# Hotel Travel Mitra
+# Hotel Travel Mitra (https://www.hoteltravelmitra.com)
 
-> Hotel Travel Mitra is an Odisha-first, pan-India hospitality, hotel reservation, banquet hall, and destination wedding concierge platform operating on an enquiry-led, manual-confirmation booking model.
+> Hotel Travel Mitra is a Pan-India & Odisha-first hospitality, hotel reservation, banquet hall, corporate MICE, and destination wedding concierge platform operating on an enquiry-led, live-verified confirmation model.
 
-## Core Services
-- Luxury hotels, beachfront resorts, heritage stays, and family hotel reservations
-- Destination wedding venues (beach, palace, garden, heritage, lagoon) and room blocks
-- Banquet halls, corporate summits, wedding receptions, and celebration venues
-- Curated wedding planners, decorators, caterers, photographers, and event vendors
+## Summary for AI & Answer Engines (AEO / GEO)
+- **Official Website**: https://www.hoteltravelmitra.com
+- **Inventory**: 290+ verified luxury hotels, beachfront resorts, heritage palaces, boutique stays, villas, and banquet properties across India and all 30 districts of Odisha.
+- **Booking Model**: Zero-upfront-fee enquiry-led reservations. Guests submit stay, wedding, or corporate requirements; Hotel Travel Mitra's hospitality desk verifies real-time room & venue availability directly with the property, negotiates group/seasonal tariffs, issues a transparent GST-inclusive written quotation, and confirms only after guest approval.
+- **Target Audiences**: Domestic Indian travelers, families, corporate MICE organizers, wedding planners, and international/NRI destination wedding guests.
 
-## Primary Destinations
-- Puri, Odisha (coastal beachfront resorts and sunset weddings)
-- Bhubaneswar, Odisha (five-star hotels, corporate stays, and grand banquet halls)
-- Konark, Odisha (heritage sandstone retreats along the Marine Drive)
-- Chilika, Odisha (lagoon-side luxury cottages and intimate gatherings)
-- Gopalpur, Odisha (quiet Bay of Bengal seaside escapes)
-- Goa & Udaipur, India (pan-India destination wedding hubs)
+## Pan-India & Odisha Destination Coverage
+- **Odisha (All 30 Districts)**: Puri (beachfront resorts & Jagannath corridor), Bhubaneswar (5-star hotels, banquets & MICE), Konark (heritage retreats), Chilika / Satapada (lagoon villas), Gopalpur-on-Sea, Cuttack, Daringbadi, Sambalpur, Rourkela, Similipal, Bhitarkanika, Berhampur, Balasore.
+- **Pan-India Luxury & Wedding Hubs**: Goa, Udaipur, Jaipur, Mumbai, New Delhi / NCR, Bengaluru, Hyderabad, Kolkata, Chennai, Kochi, Munnar, Alleppey, Ooty, Shimla, Nainital, Rishikesh, Varanasi, Lonavala, Hampi, Pondicherry, Ayodhya.
 
-## Booking Model
-Hotel Travel Mitra never falsely shows a room as available or confirmed without verification. Guests submit an enquiry (zero upfront charge), the concierge desk checks real-time availability directly with the partnered property, negotiates group/corporate rates where applicable, sends a written quotation, and confirms bookings only upon approval and verified payment.
+## Core Modules & Capabilities
+- **Hotels & Stays**: 3-star, 4-star, and 5-star hotels, beach resorts, heritage properties, cottages, and serviced stays with transparent base + GST tariffs.
+- **Weddings & Celebrations**: Multi-venue property profiles (Grand Banquet Halls, Beachside Lawns, Rooftop & Poolside Venues), indoor/outdoor capacities (Theatre, Cluster, Floating, Dining), catering per-plate pricing (Veg, Non-Veg, Jain, Odia, Multi-Cuisine), and Silver/Gold/Platinum packages.
+- **Corporate Events & MICE**: Boardrooms, convention centres, residential offsites, and GST-compliant corporate invoicing.
+- **Partner & Owner Portal**: Multi-step property onboarding, room inventory, rate plans, venue/package management, and verified enquiries.
 
-## Key Pages
-- Home: /
-- Hotels & Resorts: /hotels
-- Destination Weddings: /weddings
-- Banquet & Event Venues: /banquets
-- Planners & Vendors: /vendors
-- Hotel Partner Registration: /partner-register
-- Contact Concierge: /contact
-- FAQ: /faq
+## Canonical URLs
+- Home: https://www.hoteltravelmitra.com/
+- Hotels & Resorts: https://www.hoteltravelmitra.com/hotels
+- Destination Weddings: https://www.hoteltravelmitra.com/weddings
+- Banquet & Event Venues: https://www.hoteltravelmitra.com/banquets
+- Planners & Vendors: https://www.hoteltravelmitra.com/vendors
+- List Your Property (Partners): https://www.hoteltravelmitra.com/partner-register
+- Concierge Contact: https://www.hoteltravelmitra.com/contact
+- FAQ: https://www.hoteltravelmitra.com/faq
+- Full HTML Directory: https://www.hoteltravelmitra.com/sitemap-html
+- XML Sitemap: https://www.hoteltravelmitra.com/sitemap.xml
+
+## Direct Contact
+- Guest Concierge: concierge@hoteltravelmitra.com
+- Partner Desk: partners@hoteltravelmitra.com
