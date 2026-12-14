@@ -371,15 +371,15 @@ export function getAllSeoPages(): SeoLandingPage[] {
     const pageObj: SeoLandingPage = {
       slug,
       keyword,
-      title: `${pretty} | Verified Booking & Quotations — Travel Mitra`,
-      description: `Discover ${keyword} with Travel Mitra. Submit a free enquiry for live availability checks, negotiated direct tariffs, room blocks, and verified written confirmation.`,
+      title: `${pretty} | Verified Booking & Quotations — Hotel Travel Mitra`,
+      description: `Discover ${keyword} with Hotel Travel Mitra. Submit a free enquiry for live availability checks, negotiated direct tariffs, room blocks, and verified written confirmation.`,
       categoryGroup: group,
       cityFilter,
       hotelCategory,
       starRating,
       weddingOnly,
       heroImage: pickHeroImage(keyword),
-      intro: `Explore verified options for ${keyword}. Travel Mitra operates a transparent enquiry-led reservation model — our hospitality desk checks real-time room and venue availability directly with each property before sharing your tailored quotation.`,
+      intro: `Explore verified options for ${keyword}. Hotel Travel Mitra operates a transparent enquiry-led reservation model — our hospitality desk checks real-time room and venue availability directly with each property before sharing your tailored quotation.`,
     };
     pages.push(pageObj);
     map.set(slug, pageObj);

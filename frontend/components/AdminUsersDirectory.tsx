@@ -31,7 +31,7 @@ const SEGMENTS: Array<{
   {
     id: 'ALL',
     label: 'All Accounts',
-    description: 'Every registered user across Travel Mitra',
+    description: 'Every registered user across Hotel Travel Mitra',
     icon: Users,
     match: () => true,
   },

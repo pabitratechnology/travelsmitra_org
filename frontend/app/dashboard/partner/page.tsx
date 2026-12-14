@@ -482,7 +482,7 @@ export default function PartnerDashboardPage() {
                 <div>
                   <h2 className="font-serif text-2xl font-bold text-forest">Partner Support &amp; Contact Desk</h2>
                   <p className="text-xs text-muted mt-1">
-                    Separate priority channel exclusively for Travel Mitra hotel &amp; venue partners. All details are emailed to our partner operations team and an auto-confirmation is sent to your email.
+                    Separate priority channel exclusively for Hotel Travel Mitra hotel &amp; venue partners. All details are emailed to our partner operations team and an auto-confirmation is sent to your email.
                   </p>
                 </div>
                 <SupportTicketForm
@@ -524,7 +524,7 @@ export default function PartnerDashboardPage() {
             <Link href="/contact" className="hover:text-forest font-medium">Partner Support</Link>
             <Link href="/" className="hover:text-forest font-medium">Live Website</Link>
             <span className="text-ivory-deep">|</span>
-            <span>Travel Mitra Partner Portal</span>
+            <span>Hotel Travel Mitra Partner Portal</span>
           </div>
         </footer>
       </div>

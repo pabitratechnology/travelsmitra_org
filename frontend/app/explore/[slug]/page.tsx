@@ -16,12 +16,12 @@ import { buildSeoRichContent } from '@/lib/seo-content';
 import { HotelCard } from '@/components/HotelCard';
 import type { HotelSummary } from '@/types';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travelmitra.in';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hoteltravelmitra.com';
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const page = getSeoPageBySlug(params.slug);
-  if (!page) return { title: 'Travel Mitra' };
+  if (!page) return { title: 'Hotel Travel Mitra' };
 
   const canonical = `${siteUrl}/explore/${page.slug}`;
   return {
@@ -30,7 +30,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     keywords: [
       page.keyword,
       page.cityFilter ? `${page.cityFilter} hotels` : 'Odisha hotels',
-      'Travel Mitra',
+      'Hotel Travel Mitra',
       'hotel booking',
       'destination weddings',
       'verified hotel enquiry',
@@ -105,7 +105,7 @@ export default async function SeoExplorePage({ params }: { params: { slug: strin
         about: page.keyword,
         publisher: {
           '@type': 'TravelAgency',
-          name: 'Travel Mitra',
+          name: 'Hotel Travel Mitra',
           url: siteUrl,
         },
       },

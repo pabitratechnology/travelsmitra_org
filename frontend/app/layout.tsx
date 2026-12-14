@@ -18,13 +18,13 @@ const jakarta = DM_Sans({
   display: 'swap',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travelmitra.in';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hoteltravelmitra.com';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Travel Mitra | Luxury Hotel Booking & Destination Weddings in Odisha & India',
-    template: '%s | Travel Mitra',
+    default: 'Hotel Travel Mitra | Luxury Hotel Booking & Destination Weddings in Odisha & India',
+    template: '%s | Hotel Travel Mitra',
   },
   description:
     'Discover curated luxury hotels, beachfront resorts in Puri, heritage stays in Bhubaneswar, banquet halls, and destination wedding venues across Odisha and India.',
@@ -38,10 +38,10 @@ export const metadata: Metadata = {
     'corporate event venues in Odisha',
     'MICE conference halls Bhubaneswar',
     'wedding resorts in India',
-    'Travels Mitra',
-    'Travel Mitra',
+    'Hotel Travel Mitra',
+    'Hotel Travel Mitra',
   ],
-  authors: [{ name: 'Travel Mitra Hospitality' }],
+  authors: [{ name: 'Hotel Travel Mitra Hospitality' }],
   category: 'travel',
   robots: {
     index: true,
@@ -58,14 +58,14 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_IN',
     url: siteUrl,
-    siteName: 'Travel Mitra',
-    title: 'Travel Mitra | Luxury Hotels, Resorts & Destination Weddings',
+    siteName: 'Hotel Travel Mitra',
+    title: 'Hotel Travel Mitra | Luxury Hotels, Resorts & Destination Weddings',
     description:
       'Enquiry-led concierge booking for luxury hotels, resorts, banquet halls, corporate events (MICE), and destination weddings across Odisha and India.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Travel Mitra | Hotels & Destination Weddings',
+    title: 'Hotel Travel Mitra | Hotels & Destination Weddings',
     description:
       'Curated hotels, beachfront resorts, banquet halls & destination wedding venues across Odisha and India.',
   },

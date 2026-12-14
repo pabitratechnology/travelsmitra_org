@@ -3,14 +3,14 @@ import { SectionHeading } from '@/components/SectionHeading';
 const FAQS = [
   {
     q: 'Is my room confirmed immediately after submitting an enquiry?',
-    a: 'No. Travel Mitra operates an enquiry-led confirmation process. Our team verifies real-time room availability directly with the hotel, prepares a clear quotation, and confirms your booking only after approval and payment.',
+    a: 'No. Hotel Travel Mitra operates an enquiry-led confirmation process. Our team verifies real-time room availability directly with the hotel, prepares a clear quotation, and confirms your booking only after approval and payment.',
   },
   {
     q: 'Can you negotiate group or destination wedding room-block rates?',
     a: 'Yes. For group bookings, corporate stays, and destination weddings, our hospitality desk negotiates custom tariffs and room-block terms directly with partnered resorts.',
   },
   {
-    q: 'How do hotel partners register on Travel Mitra?',
+    q: 'How do hotel partners register on Hotel Travel Mitra?',
     a: 'Hotels and resorts submit their business details via the Partner Registration page, verify their email with a secure 6-digit OTP, and undergo administrative review before properties go live publicly.',
   },
   {

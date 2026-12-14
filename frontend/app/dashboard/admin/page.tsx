@@ -263,7 +263,7 @@ export default function AdminDashboardPage() {
           <ShieldAlert className="h-12 w-12 text-gold-dark mx-auto mb-3" />
           <h1 className="font-serif text-3xl font-bold text-forest">Admin Access Required</h1>
           <p className="mt-2 text-sm text-muted">
-            Sign in with an authorized Travel Mitra administrator account (`admin@travelmitra.in`).
+            Sign in with an authorized Hotel Travel Mitra administrator account (`admin@travelmitra.in`).
           </p>
           <button onClick={() => router.push('/login')} className="btn-gold mt-6 w-full">
             Go to Sign In
@@ -1796,7 +1796,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div>
                   <label className="label-luxury">Meta Title</label>
-                  <input required value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className="input-luxury h-10 text-xs" placeholder="Travel Mitra | Luxury Hotels in Odisha" />
+                  <input required value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className="input-luxury h-10 text-xs" placeholder="Hotel Travel Mitra | Luxury Hotels in Odisha" />
                 </div>
                 <div>
                   <label className="label-luxury">Meta Description</label>

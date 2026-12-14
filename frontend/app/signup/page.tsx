@@ -244,7 +244,7 @@ export default function SignUpPage() {
               >
                 <div className="mb-6">
                   <h1 className="font-serif text-3xl font-semibold text-forest">
-                    Create your Travel Mitra account
+                    Create your Hotel Travel Mitra account
                   </h1>
                   <p className="mt-1 text-sm text-muted">
                     Already registered?{' '}

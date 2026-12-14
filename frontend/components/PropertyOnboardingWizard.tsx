@@ -177,7 +177,7 @@ export function PropertyOnboardingWizard({
 
   // Auto-generate SEO defaults when name/city entered
   useEffect(() => {
-    if (name && !metaTitle) setMetaTitle(`${name} | Verified Hotel Booking in ${city} — Travel Mitra`);
+    if (name && !metaTitle) setMetaTitle(`${name} | Verified Hotel Booking in ${city} — Hotel Travel Mitra`);
     if (name && !focusKeyword) setFocusKeyword(`${name} ${city}`.trim());
   }, [name, city, metaTitle, focusKeyword]);
 
@@ -372,7 +372,7 @@ export function PropertyOnboardingWizard({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C6A15B]">
-              Travels Mitra · 10-Step Property Onboarding Wizard
+              Hotel Travel Mitra · 10-Step Property Onboarding Wizard
             </p>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold mt-1">
               {currentMeta.num}. {currentMeta.title}
@@ -795,8 +795,8 @@ export function PropertyOnboardingWizard({
             <div className="rounded-xl border border-[#E9EDF0] bg-[#F8F7F3] p-5 space-y-1">
               <p className="text-[10px] font-bold uppercase tracking-wider text-muted mb-1">Google Search Preview</p>
               <p className="text-xs text-[#087E83]">travelmitra.in/hotels/{name ? name.toLowerCase().replace(/\s+/g, '-') : 'your-property'}</p>
-              <p className="text-lg font-semibold text-blue-800 leading-snug">{metaTitle || `${name || 'Your Property'} — Travel Mitra`}</p>
-              <p className="text-xs text-[#253443] line-clamp-2">{metaDescription || description || 'Verified hotel booking, negotiated tariffs & concierge confirmation on Travel Mitra.'}</p>
+              <p className="text-lg font-semibold text-blue-800 leading-snug">{metaTitle || `${name || 'Your Property'} — Hotel Travel Mitra`}</p>
+              <p className="text-xs text-[#253443] line-clamp-2">{metaDescription || description || 'Verified hotel booking, negotiated tariffs & concierge confirmation on Hotel Travel Mitra.'}</p>
             </div>
           </div>
         )}

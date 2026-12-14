@@ -55,7 +55,7 @@ export function Footer() {
         <div className="container-luxury py-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-xl">
             <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold mb-2">
-              <Sparkles className="h-3.5 w-3.5" /> The Travel Mitra Dispatch
+              <Sparkles className="h-3.5 w-3.5" /> The Hotel Travel Mitra Dispatch
             </p>
             <h3 className="font-serif text-2xl sm:text-3xl text-white font-medium">
               Curated stays, wedding venue previews &amp; seasonal retreats.
@@ -85,7 +85,7 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Main Footer Columns — Booking-style 5-column directory branded for Travel Mitra */}
+      {/* Main Footer Columns — Booking-style 5-column directory branded for Hotel Travel Mitra */}
       <div className="relative container-luxury py-14 space-y-12">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8">
           {/* Support */}
@@ -142,7 +142,7 @@ export function Footer() {
           <div className="min-w-0 col-span-2 sm:col-span-1">
             <h4 className="font-serif text-base font-semibold text-gold mb-4">About</h4>
             <ul className="space-y-2.5 text-sm text-ivory/90">
-              <li><Link href="/about" className="hover:text-gold transition-colors">About Travel Mitra</Link></li>
+              <li><Link href="/about" className="hover:text-gold transition-colors">About Hotel Travel Mitra</Link></li>
               <li><Link href="/#how-it-works" className="hover:text-gold transition-colors">How We Work</Link></li>
               <li><Link href="/contact" className="hover:text-gold transition-colors">Corporate contact</Link></li>
               <li className="pt-2 flex items-start gap-2 text-xs text-ivory/80">
@@ -151,7 +151,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2 text-xs text-ivory/80">
                 <Mail className="h-3.5 w-3.5 text-gold shrink-0" />
-                <span className="whitespace-nowrap">concierge@travelmitra.in</span>
+                <span className="whitespace-nowrap">concierge@hoteltravelmitra.com</span>
               </li>
               <li className="flex items-center gap-2 text-xs text-ivory/80">
                 <Clock className="h-3.5 w-3.5 text-gold shrink-0" />
@@ -192,7 +192,7 @@ export function Footer() {
             <span className="inline-flex items-center gap-1 rounded border border-white/20 bg-white/5 px-2 py-0.5 font-semibold text-white">
               INR · ₹
             </span>
-            <p>&copy; {new Date().getFullYear()} Travel Mitra Hospitality. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} Hotel Travel Mitra Hospitality. All rights reserved.</p>
           </div>
           <p className="inline-flex items-center gap-1.5 text-ivory/95 text-center md:text-right">
             <ShieldCheck className="h-3.5 w-3.5 text-gold shrink-0" />

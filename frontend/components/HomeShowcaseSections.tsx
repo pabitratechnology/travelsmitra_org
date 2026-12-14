@@ -41,7 +41,7 @@ export function MobileAppPromoSection() {
         category: 'General Question',
         priority: 'NORMAL',
         subject: 'Mobile App Early Access Request',
-        message: `User requested early access link for Travels Mitra Mobile App: ${val}`,
+        message: `User requested early access link for Hotel Travel Mitra Mobile App: ${val}`,
       });
       setSent(true);
     } catch {
@@ -196,7 +196,7 @@ export function MobileAppPromoSection() {
                     <span className="h-4 w-4 rounded bg-[#E8641F] text-white text-[9px] font-bold flex items-center justify-center">
                       T
                     </span>
-                    Travels Mitra
+                    Hotel Travel Mitra
                   </span>
                   <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[8px] font-bold">
                     Live Desk
@@ -430,7 +430,7 @@ export function WeddingPlaybookSection() {
               </div>
 
               <div className="pt-3 border-t border-white/15 flex items-center justify-between text-[9px]">
-                <span className="text-emerald-100/80 font-semibold">Travels Mitra Atelier</span>
+                <span className="text-emerald-100/80 font-semibold">Hotel Travel Mitra Atelier</span>
                 <span className="rounded bg-white/15 px-2 py-0.5 font-bold text-white">Odisha · India</span>
               </div>
             </motion.div>

@@ -74,7 +74,7 @@ export function AccountScreen({ navigation }: any) {
       <ScrollView style={styles.container} contentContainerStyle={{ padding: 20, paddingTop: 34, gap: 12 }}>
         <View style={{ alignItems: 'center', marginBottom: 10 }}>
           <Ionicons name="person-circle-outline" size={72} color={COLORS.navy} />
-          <Text style={styles.title}>Travels Mitra Account</Text>
+          <Text style={styles.title}>Hotel Travel Mitra Account</Text>
           <Text style={styles.sub}>
             Sign in to access your Guest Dashboard, Genius Level 1 rewards, bookings, enquiries, or Partner / Admin portals.
           </Text>

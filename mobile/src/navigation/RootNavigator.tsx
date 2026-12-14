@@ -125,7 +125,7 @@ export function RootNavigator() {
         screenOptions={{
           header: ({ options, navigation, back }) => (
             <AnimatedHeader
-              title={typeof options.title === 'string' ? options.title : 'Travels Mitra'}
+              title={typeof options.title === 'string' ? options.title : 'Hotel Travel Mitra'}
               canGoBack={Boolean(back)}
               onGoBack={() => navigation.goBack()}
               navigation={navigation}

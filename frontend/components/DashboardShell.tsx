@@ -67,7 +67,7 @@ export function DashboardShell({
           <User className="h-12 w-12 text-gold-dark mx-auto mb-3" />
           <h1 className="font-serif text-3xl font-bold text-forest">Sign In Required</h1>
           <p className="mt-2 text-sm text-muted">
-            Please sign in to access your Travel Mitra account portal.
+            Please sign in to access your Hotel Travel Mitra account portal.
           </p>
           <Link href="/login" className="btn-gold mt-6 w-full">
             Go to Sign In

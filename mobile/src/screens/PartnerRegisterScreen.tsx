@@ -95,7 +95,7 @@ export function PartnerRegisterScreen({ navigation }: any) {
       <Text style={styles.eyebrow}>PARTNER ONBOARDING</Text>
       <Text style={styles.title}>{step === 'form' ? 'Register Hotel / Business' : 'Verify Business Email'}</Text>
       <Text style={styles.sub}>
-        List your hotel, resort, or banquet hall on Travels Mitra and manage bookings &amp; enquiries directly.
+        List your hotel, resort, or banquet hall on Hotel Travel Mitra and manage bookings &amp; enquiries directly.
       </Text>
 
       <Animated.View style={[styles.card, { opacity: fade, transform: [{ translateY: slide }] }]}>

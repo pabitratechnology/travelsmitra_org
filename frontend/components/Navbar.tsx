@@ -336,7 +336,7 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center justify-center">
-          <Link href="/" aria-label="Travel Mitra Home" className="inline-flex items-center focus:outline-none">
+          <Link href="/" aria-label="Hotel Travel Mitra Home" className="inline-flex items-center focus:outline-none">
             <TravelMitraLogo variant="light" compact iconOnly />
           </Link>
         </div>
@@ -537,7 +537,7 @@ export function Navbar() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-forest truncate">
-                          {sessionUser.fullName || 'Travel Mitra Member'}
+                          {sessionUser.fullName || 'Hotel Travel Mitra Member'}
                         </p>
                         {sessionUser.email && (
                           <p className="text-[11px] text-muted truncate">
@@ -670,7 +670,7 @@ export function Navbar() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-forest truncate">
-                  {sessionUser.fullName || 'Travel Mitra Member'}
+                  {sessionUser.fullName || 'Hotel Travel Mitra Member'}
                 </p>
                 <p className="text-[11px] font-semibold text-gold-dark">{roleMeta.label}</p>
               </div>

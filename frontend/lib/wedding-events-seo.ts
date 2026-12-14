@@ -6,7 +6,7 @@ export type WeddingSeoBucket = {
 /**
  * 230+ High-Intent Weddings, Destination Weddings, Banquets, MICE,
  * Budget/Pricing, NRI/International, Service, Lead-Gen & Editorial Guide Keywords
- * for Travels Mitra (Odisha, Pan-India & International markets).
+ * for Hotel Travel Mitra (Odisha, Pan-India & International markets).
  */
 export const WEDDING_EVENTS_SEO_BUCKETS: WeddingSeoBucket[] = [
   {

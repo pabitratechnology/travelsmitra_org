@@ -25,15 +25,15 @@ import {
 import { SectionHeading } from '@/components/SectionHeading';
 import { HeritageDivider, Reveal } from '@/components/MotionPrimitives';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travelmitra.in';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hoteltravelmitra.com';
 
 export const metadata: Metadata = {
-  title: 'About Travel Mitra | Luxury Hotel Booking & Destination Wedding Concierge',
+  title: 'About Hotel Travel Mitra | Luxury Hotel Booking & Destination Wedding Concierge',
   description:
-    'Learn about Travel Mitra — an Odisha-rooted, pan-India hospitality concierge specializing in verified hotel bookings, beachfront resorts, banquet halls, and destination weddings.',
+    'Learn about Hotel Travel Mitra — an Odisha-rooted, pan-India hospitality concierge specializing in verified hotel bookings, beachfront resorts, banquet halls, and destination weddings.',
   alternates: { canonical: `${siteUrl}/about` },
   openGraph: {
-    title: 'About Travel Mitra | Hospitality Rooted in Trust',
+    title: 'About Hotel Travel Mitra | Hospitality Rooted in Trust',
     description:
       'Enquiry-led hotel reservations, destination wedding venues, banquet halls, and partner onboarding across Odisha and India.',
     url: `${siteUrl}/about`,
@@ -44,15 +44,15 @@ export const metadata: Metadata = {
 const ABOUT_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
-  name: 'About Travel Mitra',
+  name: 'About Hotel Travel Mitra',
   url: `${siteUrl}/about`,
   description:
-    'Travel Mitra is an Odisha-rooted, pan-India hospitality concierge for verified hotel bookings, resorts, banquet halls, and destination weddings.',
+    'Hotel Travel Mitra is an Odisha-rooted, pan-India hospitality concierge for verified hotel bookings, resorts, banquet halls, and destination weddings.',
   mainEntity: {
     '@type': 'Organization',
-    name: 'Travel Mitra',
+    name: 'Hotel Travel Mitra',
     url: siteUrl,
-    email: 'concierge@travelmitra.in',
+    email: 'concierge@hoteltravelmitra.com',
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Bhubaneswar',
@@ -229,13 +229,13 @@ export default function AboutPage() {
         <div className="container-luxury relative max-w-4xl">
           <p className="inline-flex items-center gap-2 rounded-full bg-forest-dark/85 border border-gold/60 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.22em] text-white mb-5">
             <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-            About Travel Mitra
+            About Hotel Travel Mitra
           </p>
           <h1 className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-semibold leading-[1.08] text-white">
             Hospitality rooted in trust, curated for modern journeys &amp; celebrations.
           </h1>
           <p className="mt-5 text-sm sm:text-base lg:text-lg text-ivory/90 max-w-2xl leading-relaxed">
-            Travel Mitra is an Odisha-first, pan-India hospitality concierge uniting verified hotel reservations, beachfront resorts, grand banquet halls, and bespoke destination weddings under one transparent platform.
+            Hotel Travel Mitra is an Odisha-first, pan-India hospitality concierge uniting verified hotel reservations, beachfront resorts, grand banquet halls, and bespoke destination weddings under one transparent platform.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/hotels" className="btn-gold px-6 py-3 text-xs uppercase tracking-widest">
@@ -281,7 +281,7 @@ export default function AboutPage() {
               Modern travelers, families, and wedding hosts deserve more than anonymous algorithms and uncertain inventory. Too often, instant-booking portals show unverified room counts, surprise taxes at checkout, or fail when groups and celebrations need tailored coordination.
             </p>
             <p className="text-sm sm:text-base text-charcoal leading-relaxed">
-              <strong>Travel Mitra</strong> was created in Bhubaneswar &amp; Puri to bridge that gap. We combine clean modern digital discovery with a disciplined <strong>human-verified confirmation model</strong> — checking directly with partnered hotels, negotiating applicable group rates, and issuing clear written quotations before any reservation is confirmed.
+              <strong>Hotel Travel Mitra</strong> was created in Bhubaneswar &amp; Puri to bridge that gap. We combine clean modern digital discovery with a disciplined <strong>human-verified confirmation model</strong> — checking directly with partnered hotels, negotiating applicable group rates, and issuing clear written quotations before any reservation is confirmed.
             </p>
             <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
               <div className="rounded-lg bg-white border border-ivory-deep p-4">
@@ -304,13 +304,13 @@ export default function AboutPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/luxury-suite.jpg"
-                alt="Curated luxury suite at a Travel Mitra partner property"
+                alt="Curated luxury suite at a Hotel Travel Mitra partner property"
                 className="w-full h-[380px] sm:h-[440px] object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-forest-dark/85 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 rounded-xl bg-white/95 p-4 sm:p-5 border border-gold/30 shadow-md">
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-dark">
-                  The Travel Mitra Promise
+                  The Hotel Travel Mitra Promise
                 </p>
                 <p className="text-sm font-semibold text-forest mt-1">
                   Every room enquiry, wedding venue shortlist, and banquet quotation is verified directly with the property before confirmation.
@@ -541,7 +541,7 @@ export default function AboutPage() {
           <div className="rounded-2xl bg-forest text-white p-8 sm:p-10 lg:p-12 shadow-luxury grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-3">
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-300">
-                Connect With Travel Mitra
+                Connect With Hotel Travel Mitra
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight">
                 Planning a stay, celebration, or hotel partnership?
@@ -554,7 +554,7 @@ export default function AboutPage() {
                   <MapPin className="h-4 w-4 text-amber-300" /> Bhubaneswar &amp; Puri, Odisha
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Mail className="h-4 w-4 text-amber-300" /> concierge@travelmitra.in
+                  <Mail className="h-4 w-4 text-amber-300" /> concierge@hoteltravelmitra.com
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="h-4 w-4 text-amber-300" /> 9:00 AM – 8:30 PM IST

@@ -37,21 +37,21 @@ function getCityContextParagraph(city: string, state: string, category: string):
   const c = city.toLowerCase();
   const cat = (CATEGORY_LABELS[category] || 'hospitality property').toLowerCase();
   if (c.includes('puri')) {
-    return `Located in Puri, ${state}, this ${cat} places guests close to Odisha’s iconic coastline, Marine Drive promenade, and the sacred Jagannath Temple corridor. Whether visiting for a family beach holiday, Rath Yatra pilgrimage, or an oceanfront destination wedding, Travel Mitra verifies live room availability, applicable seasonal tariffs, and group block terms directly with the property before confirmation.`;
+    return `Located in Puri, ${state}, this ${cat} places guests close to Odisha’s iconic coastline, Marine Drive promenade, and the sacred Jagannath Temple corridor. Whether visiting for a family beach holiday, Rath Yatra pilgrimage, or an oceanfront destination wedding, Hotel Travel Mitra verifies live room availability, applicable seasonal tariffs, and group block terms directly with the property before confirmation.`;
   }
   if (c.includes('bhubaneswar')) {
     return `Situated in Bhubaneswar, ${state} — the Temple City and Eastern India’s growing business hub — this ${cat} serves corporate travelers, families, and event hosts alike. Enjoy convenient access to Biju Patnaik International Airport, major commercial districts, and heritage temples. Every reservation enquiry is checked directly with the hotel desk for transparent GST-compliant quotations.`;
   }
   if (c.includes('konark')) {
-    return `Set in Konark, ${state}, renowned for the UNESCO-listed Sun Temple and Chandrabhaga Beach, this ${cat} is ideal for cultural escapes, weekend drives from Bhubaneswar, and quiet coastal retreats. Travel Mitra coordinates directly with the property to confirm room categories, check-in schedules, and group arrangements.`;
+    return `Set in Konark, ${state}, renowned for the UNESCO-listed Sun Temple and Chandrabhaga Beach, this ${cat} is ideal for cultural escapes, weekend drives from Bhubaneswar, and quiet coastal retreats. Hotel Travel Mitra coordinates directly with the property to confirm room categories, check-in schedules, and group arrangements.`;
   }
   if (c.includes('chilika')) {
     return `Overlooking the tranquil region of Chilika, ${state} — Asia’s largest brackish coastal lagoon — this ${cat} offers an unhurried sanctuary for nature lovers, families, and intimate celebrations. Submit an enquiry to receive verified tariff options, boating/local guidance, and confirmed room availability.`;
   }
   if (c.includes('goa')) {
-    return `Located in ${city}, Goa, this ${cat} is well-suited for coastal holidays, honeymoon escapes, and multi-day destination weddings. Travel Mitra negotiates multi-room wedding blocks, event lawn slots, and verified guest tariffs directly with the resort team.`;
+    return `Located in ${city}, Goa, this ${cat} is well-suited for coastal holidays, honeymoon escapes, and multi-day destination weddings. Hotel Travel Mitra negotiates multi-room wedding blocks, event lawn slots, and verified guest tariffs directly with the resort team.`;
   }
-  return `Positioned in ${city}, ${state}, this ${cat} provides verified hospitality coordinated by the Travel Mitra concierge desk. Before any booking is confirmed, our team checks real-time room inventory, meal plans, and cancellation terms directly with the property so there are zero surprises at check-in.`;
+  return `Positioned in ${city}, ${state}, this ${cat} provides verified hospitality coordinated by the Hotel Travel Mitra concierge desk. Before any booking is confirmed, our team checks real-time room inventory, meal plans, and cancellation terms directly with the property so there are zero surprises at check-in.`;
 }
 
 function getIdealForTags(category: string, hasWedding: boolean, hasBanquet: boolean): string[] {
@@ -174,7 +174,7 @@ export default function HotelDetailPage() {
     },
     {
       q: `Is availability at ${hotel.name} confirmed instantly online?`,
-      a: `No. Travel Mitra follows an enquiry-led confirmation process. After you submit an enquiry, our concierge verifies live room availability and final pricing directly with ${hotel.name} before issuing a written quotation and confirmation.`,
+      a: `No. Hotel Travel Mitra follows an enquiry-led confirmation process. After you submit an enquiry, our concierge verifies live room availability and final pricing directly with ${hotel.name} before issuing a written quotation and confirmation.`,
     },
     {
       q: `Can I book multiple rooms or event spaces for weddings or corporate groups?`,
@@ -719,7 +719,7 @@ export default function HotelDetailPage() {
             <div className="rounded-lg bg-forest/5 border border-forest/15 p-4 flex items-start gap-3 text-xs sm:text-sm text-forest">
               <ShieldCheck className="h-5 w-5 text-gold-dark shrink-0 mt-0.5" />
               <p>
-                <strong>Travel Mitra Honest Booking Guarantee:</strong> Submitting an enquiry is free. We never falsely display live availability or charge you before verifying the room directly with <strong>{hotel.name}</strong>.
+                <strong>Hotel Travel Mitra Honest Booking Guarantee:</strong> Submitting an enquiry is free. We never falsely display live availability or charge you before verifying the room directly with <strong>{hotel.name}</strong>.
               </p>
             </div>
           </div>

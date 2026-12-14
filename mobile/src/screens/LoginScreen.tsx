@@ -66,7 +66,7 @@ export function LoginScreen({ navigation }: any) {
         <Animated.View style={[styles.emblem, { transform: [{ scale: pulse }] }]}>
           <Ionicons name="shield-checkmark" size={30} color={COLORS.gold} />
         </Animated.View>
-        <Text style={styles.title}>Welcome to Travels Mitra</Text>
+        <Text style={styles.title}>Welcome to Hotel Travel Mitra</Text>
         <Text style={styles.sub}>Sign in as Guest, Business Owner, or Super Admin</Text>
         <View style={styles.roleRow}>
           {['Guest', 'Partner', 'Admin'].map((r) => (

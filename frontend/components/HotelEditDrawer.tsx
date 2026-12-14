@@ -624,7 +624,7 @@ export function HotelEditDrawer({
                 >
                   <div>
                     <label className="label-luxury">SEO Meta Title</label>
-                    <input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className="input-luxury h-10 text-xs" placeholder={`${name} | Travel Mitra`} />
+                    <input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className="input-luxury h-10 text-xs" placeholder={`${name} | Hotel Travel Mitra`} />
                   </div>
                   <div>
                     <label className="label-luxury">Meta Description</label>
@@ -646,7 +646,7 @@ export function HotelEditDrawer({
                   </label>
                   <div className="rounded-lg bg-[#F8F7F3] border border-ivory-deep p-4 space-y-0.5">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Google Preview</p>
-                    <p className="text-base font-semibold text-blue-800">{seoTitle || `${name} — Travel Mitra`}</p>
+                    <p className="text-base font-semibold text-blue-800">{seoTitle || `${name} — Hotel Travel Mitra`}</p>
                     <p className="text-xs text-charcoal line-clamp-2">{seoDesc || description}</p>
                   </div>
                   <button type="submit" disabled={seoMut.isPending} className="btn-gold h-10 px-6 text-xs uppercase tracking-wider">

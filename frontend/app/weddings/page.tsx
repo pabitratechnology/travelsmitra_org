@@ -126,7 +126,7 @@ export default function WeddingsPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#142C3E]/85 via-[#142C3E]/70 to-[#142C3E]/95" />
         <div className="container-luxury relative max-w-4xl text-center space-y-5">
           <p className="inline-flex items-center gap-2 rounded-full bg-[#142C3E]/80 border border-[#C6A15B]/70 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.22em] text-amber-200 shadow-sm">
-            <Sparkles className="h-3.5 w-3.5 text-amber-300" /> Travels Mitra Celebrations
+            <Sparkles className="h-3.5 w-3.5 text-amber-300" /> Hotel Travel Mitra Celebrations
           </p>
           <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold">
             Destination weddings &amp; royal celebrations.

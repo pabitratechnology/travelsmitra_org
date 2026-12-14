@@ -148,7 +148,7 @@ export default function PartnerRegisterPage() {
       <div className="mb-8">
         <SectionHeading
           eyebrow="Hotel Partner Onboarding"
-          title="List your property on Travel Mitra."
+          title="List your property on Hotel Travel Mitra."
           description="Register your business details and verify your Business Email via a 6-digit OTP to activate your partner dashboard."
           align="center"
         />
@@ -359,7 +359,7 @@ export default function PartnerRegisterPage() {
             <label className="flex items-start gap-2.5 text-xs text-charcoal cursor-pointer pt-1">
               <input type="checkbox" {...register('declaredTerms')} className="accent-forest mt-0.5 h-4 w-4" />
               <span>
-                I declare that the business details provided are accurate and agree to the Travel Mitra partner onboarding terms and verification policy.
+                I declare that the business details provided are accurate and agree to the Hotel Travel Mitra partner onboarding terms and verification policy.
               </span>
             </label>
             {errors.declaredTerms && (

@@ -84,7 +84,7 @@ export function SupportScreen({ route }: any) {
         <View style={styles.hqRow}>
           <Ionicons name="mail-outline" size={16} color={COLORS.gold} />
           <Text style={styles.hqText}>
-            {isPartner ? 'partners@travelmitra.in (4h Priority SLA)' : 'concierge@travelmitra.in (24h SLA)'}
+            {isPartner ? 'partners@hoteltravelmitra.com (4h Priority SLA)' : 'concierge@hoteltravelmitra.com (24h SLA)'}
           </Text>
         </View>
         <View style={styles.hqRow}>

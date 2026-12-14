@@ -158,7 +158,7 @@ export default function LoginPage() {
               Account Access
             </p>
             <h1 className="font-serif text-3xl font-semibold text-forest">
-              Sign in to Travel Mitra
+              Sign in to Hotel Travel Mitra
             </h1>
           </div>
 
@@ -398,7 +398,7 @@ export default function LoginPage() {
 
           <div className="mt-8 pt-6 border-t border-ivory-deep space-y-3 text-center">
             <p className="text-sm text-charcoal">
-              New to Travel Mitra?{' '}
+              New to Hotel Travel Mitra?{' '}
               <Link href="/signup" className="font-bold text-gold-dark hover:underline">
                 Create an Account
               </Link>

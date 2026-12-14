@@ -116,7 +116,7 @@ const WEDDING_STYLES = [
       'Private oceanfront ceremony lawns & cocktail decks',
       'Negotiated group room blocks for visiting families',
       'Coastal decor, lighting & vetted culinary teams',
-      'Dedicated on-site Travel Mitra coordination desk',
+      'Dedicated on-site Hotel Travel Mitra coordination desk',
     ],
   },
   {
@@ -280,7 +280,7 @@ const HOME_FAQS = [
     a: 'Select your destination or property and submit an enquiry. Our hospitality desk verifies real-time availability directly with the hotel, negotiates the best applicable rate, and sends a clear quotation. Bookings are confirmed only after your approval and verified payment.',
   },
   {
-    q: 'Can Travel Mitra manage room blocks for destination weddings & groups?',
+    q: 'Can Hotel Travel Mitra manage room blocks for destination weddings & groups?',
     a: 'Yes. We specialize in multi-room wedding blocks, corporate offsites, and family gatherings across Puri, Bhubaneswar, Konark, Chilika, Goa, and Udaipur — coordinating both venue space and guest accommodation.',
   },
   {
@@ -288,7 +288,7 @@ const HOME_FAQS = [
     a: 'No. Submitting a hotel, wedding, or banquet enquiry is completely free and carries no obligation until you review and approve the written quotation.',
   },
   {
-    q: 'How can hotels, resorts, and wedding vendors join Travel Mitra?',
+    q: 'How can hotels, resorts, and wedding vendors join Hotel Travel Mitra?',
     a: 'Use the Partner Registration portal to submit your business details and verify your email with a 6-digit OTP. Once approved by our administration team, you gain full access to the partner dashboard.',
   },
 ];

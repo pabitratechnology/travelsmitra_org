@@ -430,7 +430,7 @@ function HotelsCatalogInner() {
           <Building2 className="h-10 w-10 text-gold-dark mx-auto mb-3" />
           <h3 className="font-serif text-2xl text-forest">Unable to Reach Property API</h3>
           <p className="mt-2 text-sm text-muted">
-            {(error as Error)?.message || 'Start the Travel Mitra backend API to load live property inventory.'}
+            {(error as Error)?.message || 'Start the Hotel Travel Mitra backend API to load live property inventory.'}
           </p>
         </div>
       ) : hotels.length === 0 ? (

@@ -59,9 +59,9 @@ export default function RewardsPage() {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-0.5 text-[11px] font-bold uppercase tracking-widest text-white">
             <Award className="h-3.5 w-3.5" /> Level 1 Active
           </span>
-          <h2 className="font-serif text-3xl font-bold text-white">Travel Mitra Rewards</h2>
+          <h2 className="font-serif text-3xl font-bold text-white">Hotel Travel Mitra Rewards</h2>
           <p className="text-sm text-ivory/90 max-w-xl">
-            Earn tier upgrades automatically as you complete verified stays and destination wedding bookings with Travel Mitra.
+            Earn tier upgrades automatically as you complete verified stays and destination wedding bookings with Hotel Travel Mitra.
           </p>
         </div>
         <div className="rounded-xl bg-white/10 border border-white/15 p-5 min-w-[260px]">

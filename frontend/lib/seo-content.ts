@@ -133,9 +133,9 @@ export function buildSeoRichContent(page: SeoLandingPage): SeoRichContent {
   const isLuxury = k.includes('luxury') || k.includes('5 star') || k.includes('five star') || k.includes('royal') || k.includes('palace') || k.includes('private pool') || k.includes('boutique');
 
   const directAnswerOpeners = [
-    `To plan and book ${page.keyword} with complete confidence, submit a free Travel Mitra enquiry specifying your dates, guest count, and preferences.`,
+    `To plan and book ${page.keyword} with complete confidence, submit a free Hotel Travel Mitra enquiry specifying your dates, guest count, and preferences.`,
     `Finding reliable ${page.keyword} starts with verified availability and transparent pricing rather than unconfirmed online listings.`,
-    `Travel Mitra helps families, couples, and corporate teams shortlist and confirm ${page.keyword} through a direct venue-verification workflow.`,
+    `Hotel Travel Mitra helps families, couples, and corporate teams shortlist and confirm ${page.keyword} through a direct venue-verification workflow.`,
   ];
 
   const directAnswer = `${pick(directAnswerOpeners, hash)} Our concierge desk checks live room and venue inventory, per-plate catering rates, GST breakdowns, and cancellation rules directly with partnered properties in ${profile.regionName} before issuing a written quotation — ensuring you never pay for an unverified slot.`;
@@ -147,24 +147,24 @@ export function buildSeoRichContent(page: SeoLandingPage): SeoRichContent {
   ];
 
   const p2 = isNri
-    ? `For NRI and international families planning ${page.keyword}, Travel Mitra provides a single on-ground desk coordinating airport pickups, multi-day resort buyouts, bilingual guest hospitality, Odia & multi-cuisine catering menus, and clear milestone-based payment schedules. Every venue contract and room-block hold is verified directly with the property before any remittance is requested.`
+    ? `For NRI and international families planning ${page.keyword}, Hotel Travel Mitra provides a single on-ground desk coordinating airport pickups, multi-day resort buyouts, bilingual guest hospitality, Odia & multi-cuisine catering menus, and clear milestone-based payment schedules. Every venue contract and room-block hold is verified directly with the property before any remittance is requested.`
     : isGuide
-      ? `When researching ${page.keyword}, focus on verifiable decision criteria: real indoor and outdoor capacities, peak vs off-peak date pricing, catering guarantees (veg, non-veg, Jain, vegan), room-block commitments, sound curfew hours, and written cancellation terms. Travel Mitra compares partnered venues transparently so families and planners can shortlist faster without surprise fees.`
+      ? `When researching ${page.keyword}, focus on verifiable decision criteria: real indoor and outdoor capacities, peak vs off-peak date pricing, catering guarantees (veg, non-veg, Jain, vegan), room-block commitments, sound curfew hours, and written cancellation terms. Hotel Travel Mitra compares partnered venues transparently so families and planners can shortlist faster without surprise fees.`
       : isPricingOrPkg && isWedding
-        ? `Actual pricing for ${page.keyword} varies by season, guest count, venue type (lawn, banquet, poolside, or beachfront), catering tier, and number of event days. Rather than publishing misleading estimates, Travel Mitra requests live customized quotations directly from each venue — itemizing venue rental, per-plate menus, decoration, accommodation blocks, GST, and advance deposit schedules.`
+        ? `Actual pricing for ${page.keyword} varies by season, guest count, venue type (lawn, banquet, poolside, or beachfront), catering tier, and number of event days. Rather than publishing misleading estimates, Hotel Travel Mitra requests live customized quotations directly from each venue — itemizing venue rental, per-plate menus, decoration, accommodation blocks, GST, and advance deposit schedules.`
         : isCeremony
-          ? `Planning ${page.keyword} involves matching the ceremony vibe — whether vibrant sunlit lawns for Haldi/Mehendi, AC ballrooms with LED walls for Sangeet nights, or elegant reception stages — with convenient guest accommodation and catering. Travel Mitra verifies venue setup times, decor rules, AV support, and per-plate menu inclusions directly with each property.`
+          ? `Planning ${page.keyword} involves matching the ceremony vibe — whether vibrant sunlit lawns for Haldi/Mehendi, AC ballrooms with LED walls for Sangeet nights, or elegant reception stages — with convenient guest accommodation and catering. Hotel Travel Mitra verifies venue setup times, decor rules, AV support, and per-plate menu inclusions directly with each property.`
           : isWedding
-            ? `For destination weddings, receptions, and multi-day family functions, Travel Mitra coordinates venue shortlists, indoor banquet capacities, outdoor lawn availability, and negotiated multi-room guest blocks under one point of contact. Catering rules, mandap/stage decor coordination, bridal suites, and vendor schedules are verified directly with each venue before confirmation.`
+            ? `For destination weddings, receptions, and multi-day family functions, Hotel Travel Mitra coordinates venue shortlists, indoor banquet capacities, outdoor lawn availability, and negotiated multi-room guest blocks under one point of contact. Catering rules, mandap/stage decor coordination, bridal suites, and vendor schedules are verified directly with each venue before confirmation.`
             : isBusiness
               ? `Corporate teams and MICE planners booking ${page.keyword} benefit from verified conference room capacities (theatre, cluster, classroom, boardroom, U-shape), AV equipment checks (projectors, LED displays, mics, high-speed Wi-Fi), tea/lunch packages, and GST-compliant consolidated billing. All event terms are documented clearly prior to approval.`
               : isBudget
-                ? `Value-focused travelers comparing ${page.keyword} should always review total payable tariffs including taxes, extra-guest charges, and breakfast inclusions. Travel Mitra helps identify clean, well-located properties without hidden fees or last-minute check-in surprises.`
+                ? `Value-focused travelers comparing ${page.keyword} should always review total payable tariffs including taxes, extra-guest charges, and breakfast inclusions. Hotel Travel Mitra helps identify clean, well-located properties without hidden fees or last-minute check-in surprises.`
                 : isLuxury
                   ? `Guests seeking elevated comfort through ${page.keyword} prioritize spacious room configurations, attentive service, wellness or pool amenities, and peaceful surroundings. Our concierge checks suite availability, upgrade possibilities, and tailored stay inclusions directly with partner desks.`
-                  : `Whether traveling with family, as a couple, or as part of a larger group, comparing verified room capacities, neighborhood convenience, and total tax-inclusive pricing saves both time and stress. Every quotation issued by Travel Mitra reflects direct communication with the property.`;
+                  : `Whether traveling with family, as a couple, or as part of a larger group, comparing verified room capacities, neighborhood convenience, and total tax-inclusive pricing saves both time and stress. Every quotation issued by Hotel Travel Mitra reflects direct communication with the property.`;
 
-  const p3 = `Unlike speculative instant-booking portals that can leave travelers facing overbooked rooms or unavailable event lawns during peak seasons, Travel Mitra marks a reservation as confirmed only after you approve the written quotation and the property confirms inventory directly.`;
+  const p3 = `Unlike speculative instant-booking portals that can leave travelers facing overbooked rooms or unavailable event lawns during peak seasons, Hotel Travel Mitra marks a reservation as confirmed only after you approve the written quotation and the property confirms inventory directly.`;
 
   const planningRows: Array<{ label: string; value: string }> = [
     { label: 'Focus Area / Region', value: profile.regionName },
@@ -220,12 +220,12 @@ export function buildSeoRichContent(page: SeoLandingPage): SeoRichContent {
 
   const faqs = [
     {
-      q: `How do I enquire about or book ${page.keyword} on Travel Mitra?`,
-      a: `Browse matched properties or submit a free enquiry with your event/travel dates, guest count, and budget. Travel Mitra verifies live availability directly with the property in ${profile.regionName} and shares a transparent written quotation before confirming.`,
+      q: `How do I enquire about or book ${page.keyword} on Hotel Travel Mitra?`,
+      a: `Browse matched properties or submit a free enquiry with your event/travel dates, guest count, and budget. Hotel Travel Mitra verifies live availability directly with the property in ${profile.regionName} and shares a transparent written quotation before confirming.`,
     },
     {
       q: `Are venues or rooms for ${page.keyword} confirmed instantly online?`,
-      a: `No. To prevent overbooking surprises, Travel Mitra follows a disciplined enquiry-led verification model. Rooms, lawns, and banquet halls are marked confirmed only after direct property sign-off, quotation approval, and payment verification.`,
+      a: `No. To prevent overbooking surprises, Hotel Travel Mitra follows a disciplined enquiry-led verification model. Rooms, lawns, and banquet halls are marked confirmed only after direct property sign-off, quotation approval, and payment verification.`,
     },
     {
       q: `What is the best time to plan ${page.keyword}?`,
@@ -245,7 +245,7 @@ export function buildSeoRichContent(page: SeoLandingPage): SeoRichContent {
     },
     {
       q: `Does submitting an enquiry for ${page.keyword} cost anything?`,
-      a: `No. Requesting availability checks, venue shortlists, and customized quotations on Travel Mitra is completely free with no obligation to book.`,
+      a: `No. Requesting availability checks, venue shortlists, and customized quotations on Hotel Travel Mitra is completely free with no obligation to book.`,
     },
   ];
 

@@ -286,7 +286,7 @@ export function HomeScreen({ navigation }: any) {
               <View style={styles.goldUnderline} />
             </View>
             <Text style={styles.heroDesc}>
-              Explore exceptional hotels, resorts and wedding venues with Travels Mitra.
+              Explore exceptional hotels, resorts and wedding venues with Hotel Travel Mitra.
             </Text>
           </Animated.View>
         </ImageBackground>
@@ -610,7 +610,7 @@ export function HomeScreen({ navigation }: any) {
         <TouchableOpacity onPress={() => navigation.navigate('PartnerRegister')} style={styles.partnerBanner}>
           <View style={{ flex: 1 }}>
             <Text style={styles.partnerEyebrow}>FOR HOTEL &amp; VENUE OWNERS</Text>
-            <Text style={styles.partnerTitle}>List Your Property on Travels Mitra</Text>
+            <Text style={styles.partnerTitle}>List Your Property on Hotel Travel Mitra</Text>
             <Text style={styles.partnerSub}>OTP-verified onboarding · Partner Dashboard</Text>
           </View>
           <Ionicons name="arrow-forward-circle" size={30} color={COLORS.gold} />
@@ -702,7 +702,7 @@ export function HomeScreen({ navigation }: any) {
         <View style={styles.modalBackdrop}>
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Travels Mitra Menu</Text>
+              <Text style={styles.modalTitle}>Hotel Travel Mitra Menu</Text>
               <TouchableOpacity onPress={() => setMenuOpen(false)}>
                 <Ionicons name="close" size={22} color={COLORS.navy} />
               </TouchableOpacity>

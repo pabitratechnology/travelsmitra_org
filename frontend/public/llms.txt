@@ -1,6 +1,6 @@
-# Travel Mitra
+# Hotel Travel Mitra
 
-> Travel Mitra is an Odisha-first, pan-India hospitality, hotel reservation, banquet hall, and destination wedding concierge platform operating on an enquiry-led, manual-confirmation booking model.
+> Hotel Travel Mitra is an Odisha-first, pan-India hospitality, hotel reservation, banquet hall, and destination wedding concierge platform operating on an enquiry-led, manual-confirmation booking model.
 
 ## Core Services
 - Luxury hotels, beachfront resorts, heritage stays, and family hotel reservations
@@ -17,7 +17,7 @@
 - Goa & Udaipur, India (pan-India destination wedding hubs)
 
 ## Booking Model
-Travel Mitra never falsely shows a room as available or confirmed without verification. Guests submit an enquiry (zero upfront charge), the concierge desk checks real-time availability directly with the partnered property, negotiates group/corporate rates where applicable, sends a written quotation, and confirms bookings only upon approval and verified payment.
+Hotel Travel Mitra never falsely shows a room as available or confirmed without verification. Guests submit an enquiry (zero upfront charge), the concierge desk checks real-time availability directly with the partnered property, negotiates group/corporate rates where applicable, sends a written quotation, and confirms bookings only upon approval and verified payment.
 
 ## Key Pages
 - Home: /

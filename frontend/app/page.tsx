@@ -38,20 +38,20 @@ import {
 } from '@/components/HomeShowcaseSections';
 import { InteractiveIndiaOdishaMap } from '@/components/InteractiveIndiaOdishaMap';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travelmitra.in';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hoteltravelmitra.com';
 
 const HOME_STRUCTURED_DATA = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'TravelAgency',
-      name: 'Travel Mitra',
+      name: 'Hotel Travel Mitra',
       url: siteUrl,
       logo: `${siteUrl}/images/logo-travel-mitra.jpg`,
       description:
         'Odisha-first, pan-India hospitality concierge for luxury hotel bookings, beachfront resorts, banquet halls, and destination weddings.',
       areaServed: ['Odisha', 'Puri', 'Bhubaneswar', 'Konark', 'Chilika', 'Gopalpur', 'Goa', 'India'],
-      email: 'concierge@travelmitra.in',
+      email: 'concierge@hoteltravelmitra.com',
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Bhubaneswar',
@@ -61,7 +61,7 @@ const HOME_STRUCTURED_DATA = {
     },
     {
       '@type': 'WebSite',
-      name: 'Travel Mitra',
+      name: 'Hotel Travel Mitra',
       url: siteUrl,
       potentialAction: {
         '@type': 'SearchAction',
@@ -74,26 +74,26 @@ const HOME_STRUCTURED_DATA = {
       mainEntity: [
         {
           '@type': 'Question',
-          name: 'How does the enquiry-led hotel booking process work on Travel Mitra?',
+          name: 'How does the enquiry-led hotel booking process work on Hotel Travel Mitra?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Guests submit an enquiry with zero upfront charge. Travel Mitra verifies live room availability directly with the partnered hotel, negotiates applicable tariffs, shares a written quotation, and confirms bookings only after approval and payment.',
+            text: 'Guests submit an enquiry with zero upfront charge. Hotel Travel Mitra verifies live room availability directly with the partnered hotel, negotiates applicable tariffs, shares a written quotation, and confirms bookings only after approval and payment.',
           },
         },
         {
           '@type': 'Question',
-          name: 'Which destinations does Travel Mitra cover for hotels and destination weddings?',
+          name: 'Which destinations does Hotel Travel Mitra cover for hotels and destination weddings?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Travel Mitra specializes in Odisha — including Puri, Bhubaneswar, Konark, Chilika, and Gopalpur — and supports destination weddings and luxury stays across India including Goa and Udaipur.',
+            text: 'Hotel Travel Mitra specializes in Odisha — including Puri, Bhubaneswar, Konark, Chilika, and Gopalpur — and supports destination weddings and luxury stays across India including Goa and Udaipur.',
           },
         },
         {
           '@type': 'Question',
-          name: 'Can Travel Mitra arrange room blocks for destination weddings and corporate events?',
+          name: 'Can Hotel Travel Mitra arrange room blocks for destination weddings and corporate events?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Yes. Travel Mitra negotiates multi-room wedding blocks, corporate conference halls, banquet venues, catering, decoration, and vendor coordination under one concierge desk.',
+            text: 'Yes. Hotel Travel Mitra negotiates multi-room wedding blocks, corporate conference halls, banquet venues, catering, decoration, and vendor coordination under one concierge desk.',
           },
         },
       ],
@@ -382,7 +382,7 @@ export default function HomePage() {
           <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-dark mb-1.5 inline-flex items-center gap-1.5">
-                <CalendarHeart className="h-3.5 w-3.5" /> Travel Mitra Celebrations
+                <CalendarHeart className="h-3.5 w-3.5" /> Hotel Travel Mitra Celebrations
               </p>
               <h2 className="font-serif text-2xl sm:text-4xl font-semibold text-forest">
                 Destination weddings, thoughtfully curated
@@ -408,7 +408,7 @@ export default function HomePage() {
                 <Award className="h-4 w-4" /> Booking Confidence
               </div>
               <h2 className="font-serif text-2xl sm:text-4xl font-semibold text-forest">
-                How Travel Mitra confirms your stay
+                How Hotel Travel Mitra confirms your stay
               </h2>
               <HeritageDivider className="mt-4" />
             </div>
@@ -511,7 +511,7 @@ export default function HomePage() {
               Quick Travel Answers
             </p>
             <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-forest mb-6">
-              Planning stays &amp; weddings in Odisha with Travel Mitra
+              Planning stays &amp; weddings in Odisha with Hotel Travel Mitra
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
               <div>
@@ -529,7 +529,7 @@ export default function HomePage() {
               <div>
                 <h3 className="font-semibold text-forest mb-1.5">Are bookings confirmed instantly?</h3>
                 <p className="text-muted leading-relaxed">
-                  No — Travel Mitra verifies real-time room inventory directly with each hotel and confirms your reservation in writing after approval.
+                  No — Hotel Travel Mitra verifies real-time room inventory directly with each hotel and confirms your reservation in writing after approval.
                 </p>
               </div>
             </div>
@@ -728,7 +728,7 @@ export default function HomePage() {
               Hotel &amp; Venue Partners
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl font-medium leading-tight">
-              List your hotel, resort, or banquet hall on Travel Mitra.
+              List your hotel, resort, or banquet hall on Hotel Travel Mitra.
             </h2>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm text-ivory">
               <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-gold" /> OTP-Verified Onboarding</span>

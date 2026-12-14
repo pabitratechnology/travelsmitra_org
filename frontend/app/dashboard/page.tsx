@@ -255,7 +255,7 @@ export default function AccountHubPage() {
       </div>
 
       <p className="text-center text-xs text-muted pt-4 border-t border-ivory-deep">
-        &copy; {new Date().getFullYear()} Travel Mitra Hospitality. All rights reserved.
+        &copy; {new Date().getFullYear()} Hotel Travel Mitra Hospitality. All rights reserved.
       </p>
     </DashboardShell>
   );

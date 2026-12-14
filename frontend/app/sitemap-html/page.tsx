@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { getAllSeoPages } from '@/lib/seo-pages';
 
 export const metadata: Metadata = {
-  title: 'HTML Sitemap | All Destinations, Hotels & Wedding Guides — Travel Mitra',
+  title: 'HTML Sitemap | All Destinations, Hotels & Wedding Guides — Hotel Travel Mitra',
   description:
-    'Complete directory of Travel Mitra hotel booking pages, Odisha destinations, Bhubaneswar & Puri stays, destination wedding venues, and travel guides.',
+    'Complete directory of Hotel Travel Mitra hotel booking pages, Odisha destinations, Bhubaneswar & Puri stays, destination wedding venues, and travel guides.',
 };
 
 export default function HtmlSitemapPage() {
@@ -23,7 +23,7 @@ export default function HtmlSitemapPage() {
     { href: '/banquets', label: 'Banquets & Event Venues' },
     { href: '/vendors', label: 'Wedding Planners & Vendors' },
     { href: '/partner-register', label: 'Hotel Partner Registration' },
-    { href: '/about', label: 'About Travel Mitra' },
+    { href: '/about', label: 'About Hotel Travel Mitra' },
     { href: '/contact', label: 'Contact Concierge Desk' },
     { href: '/faq', label: 'Frequently Asked Questions' },
     { href: '/privacy', label: 'Privacy Policy' },
@@ -40,7 +40,7 @@ export default function HtmlSitemapPage() {
             Site Directory
           </p>
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-forest">
-            Travel Mitra HTML Sitemap
+            Hotel Travel Mitra HTML Sitemap
           </h1>
           <p className="mt-3 text-sm sm:text-base text-muted">
             Browse all <strong>{all.length + corePages.length}</strong> indexed hotel booking, Odisha destination, Bhubaneswar, Puri, and destination wedding landing pages.

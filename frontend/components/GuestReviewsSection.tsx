@@ -214,7 +214,7 @@ export function GuestReviewsSection() {
         <div className="bg-white border border-ivory-deep rounded-xl p-10 text-center">
           <p className="font-serif text-2xl text-forest">Be the first guest to share a review</p>
           <p className="mt-2 text-sm text-muted max-w-md mx-auto">
-            Travel Mitra never publishes fabricated ratings. Stayed at one of our listed properties? Share honest feedback above to help fellow travelers.
+            Hotel Travel Mitra never publishes fabricated ratings. Stayed at one of our listed properties? Share honest feedback above to help fellow travelers.
           </p>
         </div>
       )}

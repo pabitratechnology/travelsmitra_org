@@ -170,7 +170,7 @@ function getRegionInfo(mode: MapMode, name: string): RegionInfo {
     description:
       mode === 'odisha'
         ? `Discover verified hotels, family lodges, banquet halls, and event venues across ${name}, Odisha — backed by direct availability checks and written quotations.`
-        : `Explore curated hotels, luxury resorts, and destination wedding venues across ${name}, India through Travel Mitra’s concierge booking desk.`,
+        : `Explore curated hotels, luxury resorts, and destination wedding venues across ${name}, India through Hotel Travel Mitra’s concierge booking desk.`,
     imgA: mode === 'odisha' ? '/images/dest-puri.jpg' : '/images/hero-resort.jpg',
     imgB: '/images/banquet-hall.jpg',
     searchQuery: name,

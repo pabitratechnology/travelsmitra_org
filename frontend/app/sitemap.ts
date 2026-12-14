@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getAllSeoPages } from '@/lib/seo-pages';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travelmitra.in';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hoteltravelmitra.com';
 const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
 async function fetchLiveHotelSlugs(): Promise<Array<{ slug: string; updatedAt?: string }>> {
