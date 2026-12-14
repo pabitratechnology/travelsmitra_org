@@ -16,7 +16,7 @@ import { buildSeoRichContent } from '@/lib/seo-content';
 import { HotelCard } from '@/components/HotelCard';
 import type { HotelSummary } from '@/types';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hoteltravelmitra.com';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.hoteltravelmitra.com';
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {

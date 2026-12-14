@@ -25,7 +25,7 @@ import {
 import { SectionHeading } from '@/components/SectionHeading';
 import { HeritageDivider, Reveal } from '@/components/MotionPrimitives';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hoteltravelmitra.com';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.hoteltravelmitra.com';
 
 export const metadata: Metadata = {
   title: 'About Hotel Travel Mitra | Luxury Hotel Booking & Destination Wedding Concierge',

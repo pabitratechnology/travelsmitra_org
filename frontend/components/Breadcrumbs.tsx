@@ -43,7 +43,7 @@ export function Breadcrumbs() {
     isLast: idx === segments.length - 1,
   }));
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hoteltravelmitra.com';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.hoteltravelmitra.com';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',

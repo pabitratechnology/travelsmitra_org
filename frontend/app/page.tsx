@@ -38,7 +38,7 @@ import {
 } from '@/components/HomeShowcaseSections';
 import { InteractiveIndiaOdishaMap } from '@/components/InteractiveIndiaOdishaMap';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hoteltravelmitra.com';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.hoteltravelmitra.com';
 
 const HOME_STRUCTURED_DATA = {
   '@context': 'https://schema.org',
