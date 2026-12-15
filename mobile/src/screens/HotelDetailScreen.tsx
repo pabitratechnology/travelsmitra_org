@@ -150,10 +150,13 @@ export function HotelDetailScreen({ route }: any) {
         {/* Tariff & Quick Policy Strip */}
         <View style={styles.tariffCard}>
           <View>
-            <Text style={styles.tariffLabel}>Starting Tariff</Text>
+            <Text style={styles.tariffLabel}>Indicative Tariff</Text>
             <Text style={styles.price}>
-              {hotel.startingPrice ? formatInr(hotel.startingPrice) : '₹4,500'}
-              <Text style={styles.perNight}> / night</Text>
+              {Number(hotel.startingPrice) > 0 ? formatInr(hotel.startingPrice) : 'Price on Request'}
+              {Number(hotel.startingPrice) > 0 && <Text style={styles.perNight}> / night</Text>}
+            </Text>
+            <Text style={{ fontSize: 10, color: COLORS.muted, marginTop: 1 }}>
+              Varies by season, dates &amp; meal plan
             </Text>
           </View>
           <View style={styles.policyGroup}>

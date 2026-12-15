@@ -5,10 +5,16 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatInr(amount?: number | string | null): string {
-  if (amount === undefined || amount === null || amount === '') return 'On Request';
+export function hasNumericTariff(amount?: number | string | null): boolean {
+  if (amount === undefined || amount === null || amount === '') return false;
   const num = Number(amount);
-  if (Number.isNaN(num)) return 'On Request';
+  return !Number.isNaN(num) && num > 0;
+}
+
+export function formatInr(amount?: number | string | null): string {
+  if (amount === undefined || amount === null || amount === '') return 'Price on Request';
+  const num = Number(amount);
+  if (Number.isNaN(num) || num <= 0) return 'Price on Request';
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',

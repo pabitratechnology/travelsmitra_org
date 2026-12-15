@@ -27,7 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { catalogService } from '@/services/catalog.service';
-import { CATEGORY_LABELS, cn, formatInr } from '@/lib/utils';
+import { CATEGORY_LABELS, cn, formatInr, hasNumericTariff } from '@/lib/utils';
 import { HotelEnquiryForm } from '@/components/HotelEnquiryForm';
 import { getFallbackHotelImage } from '@/components/HotelCard';
 import { HotelGallerySection } from '@/components/HotelGallerySection';
@@ -874,14 +874,21 @@ export default function HotelDetailPage() {
         {/* Sticky Enquiry Sidebar */}
         <aside id="enquiry-form" className="lg:col-span-4 scroll-mt-36">
           <div className="lg:sticky lg:top-[152px] bg-white border border-gold/40 rounded-xl shadow-luxury p-6">
-            <div className="mb-4 pb-4 border-b border-ivory-deep flex items-baseline justify-between">
-              <span className="text-xs uppercase tracking-widest text-muted">Indicative Tariff</span>
-              <div>
-                <span className="font-serif text-2xl font-bold text-forest">
-                  {formatInr(hotel.startingPrice)}
-                </span>
-                <span className="text-xs text-muted"> / night</span>
+            <div className="mb-4 pb-4 border-b border-ivory-deep">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xs uppercase tracking-widest text-muted">Indicative Tariff</span>
+                <div className="text-right">
+                  <span className="font-serif text-2xl font-bold text-forest">
+                    {formatInr(hotel.startingPrice)}
+                  </span>
+                  {hasNumericTariff(hotel.startingPrice) && (
+                    <span className="text-xs text-muted"> / night</span>
+                  )}
+                </div>
               </div>
+              <p className="text-[11px] text-muted mt-1 text-right">
+                Tariffs vary by season, dates, occupancy &amp; meal plan
+              </p>
             </div>
             <HotelEnquiryForm
               hotelId={hotel.id}

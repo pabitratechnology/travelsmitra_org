@@ -380,8 +380,27 @@ export function HotelFullForm({
             </select>
           </div>
           <div>
-            <label className="label-luxury">Starting Tariff (₹ / night) *</label>
-            <input required type="number" min={0} value={startingPrice} onChange={(e) => setStartingPrice(e.target.value)} placeholder="4500" className="input-luxury h-10 text-xs" />
+            <div className="flex items-center justify-between gap-2">
+              <label className="label-luxury mb-0">Starting Tariff (₹ / night)</label>
+              <button
+                type="button"
+                onClick={() => setStartingPrice(startingPrice === '0' ? '4500' : '0')}
+                className="text-[10px] font-bold text-teal hover:underline"
+              >
+                {startingPrice === '0' || !startingPrice ? 'Enter Custom Price' : 'Set Price on Request'}
+              </button>
+            </div>
+            <input
+              type="number"
+              min={0}
+              value={startingPrice}
+              onChange={(e) => setStartingPrice(e.target.value)}
+              placeholder="0 = Price on Request (varies by season)"
+              className="input-luxury h-10 text-xs mt-1"
+            />
+            <p className="text-[10px] text-muted mt-1">
+              Leave 0 or blank for <strong>Price on Request</strong>. Tariffs vary by dates, season &amp; meal plan.
+            </p>
           </div>
         </div>
       </div>

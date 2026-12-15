@@ -19,6 +19,6 @@ export const COLORS = {
 };
 
 export function formatInr(amount?: number | null): string {
-  if (!amount || amount <= 0) return 'On Request';
+  if (!amount || amount <= 0) return 'Price on Request';
   return `₹${Math.round(amount).toLocaleString('en-IN')}`;
 }

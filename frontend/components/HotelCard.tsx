@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { MapPin, Star, Sparkles, ArrowRight } from 'lucide-react';
-import { CATEGORY_LABELS, formatInr } from '@/lib/utils';
+import { CATEGORY_LABELS, formatInr, hasNumericTariff } from '@/lib/utils';
 import type { HotelSummary } from '@/types';
 
 export function getFallbackHotelImage(city?: string, category?: string): string {
@@ -105,7 +105,9 @@ export function HotelCard({ hotel }: { hotel: HotelSummary }) {
           <span className="block text-[11px] font-bold text-forest leading-tight">
             {formatInr(hotel.startingPrice)}
           </span>
-          <span className="block text-[8.5px] text-muted">per night</span>
+          <span className="block text-[8.5px] text-muted">
+            {hasNumericTariff(hotel.startingPrice) ? 'per night · varies' : 'varies by dates'}
+          </span>
         </div>
 
         {/* Desktop price + view button footer */}
@@ -117,7 +119,12 @@ export function HotelCard({ hotel }: { hotel: HotelSummary }) {
             <span className="font-serif text-2xl font-semibold text-forest">
               {formatInr(hotel.startingPrice)}
             </span>
-            <span className="text-xs text-muted"> / night</span>
+            <span className="text-xs text-muted">
+              {hasNumericTariff(hotel.startingPrice) ? ' / night' : ''}
+            </span>
+            <span className="block text-[10px] text-muted mt-0.5">
+              Varies by season &amp; occupancy
+            </span>
           </div>
           <Link
             href={`/hotels/${hotel.slug}`}

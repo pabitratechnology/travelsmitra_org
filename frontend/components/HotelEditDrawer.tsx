@@ -400,8 +400,25 @@ export function HotelEditDrawer({
                       </select>
                     </div>
                     <div>
-                      <label className="label-luxury">Starting Tariff (₹)</label>
-                      <input type="number" value={startingPrice} onChange={(e) => setStartingPrice(e.target.value)} className="input-luxury h-10 text-xs" />
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="label-luxury mb-0">Starting Tariff (₹)</label>
+                        <button
+                          type="button"
+                          onClick={() => setStartingPrice(startingPrice === '0' ? '4500' : '0')}
+                          className="text-[10px] font-bold text-teal hover:underline"
+                        >
+                          {startingPrice === '0' || !startingPrice ? 'Enter Price' : 'On Request'}
+                        </button>
+                      </div>
+                      <input
+                        type="number"
+                        min={0}
+                        value={startingPrice}
+                        onChange={(e) => setStartingPrice(e.target.value)}
+                        placeholder="0 = Price on Request"
+                        className="input-luxury h-10 text-xs mt-1"
+                      />
+                      <p className="text-[10px] text-muted mt-0.5">0 / blank = Price on Request (varies by season)</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-3">

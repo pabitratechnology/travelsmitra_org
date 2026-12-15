@@ -633,8 +633,25 @@ export function PropertyOnboardingWizard({
         {step === 5 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label className="label-luxury">Starting Tariff (₹ / night)</label>
-              <input type="number" value={startingPrice} onChange={(e) => setStartingPrice(e.target.value)} className="input-luxury h-10 text-xs" />
+              <div className="flex items-center justify-between gap-2">
+                <label className="label-luxury mb-0">Starting Tariff (₹ / night)</label>
+                <button
+                  type="button"
+                  onClick={() => setStartingPrice(startingPrice === '0' ? '4500' : '0')}
+                  className="text-[10px] font-bold text-[#087E83] hover:underline"
+                >
+                  {startingPrice === '0' || !startingPrice ? 'Enter Price' : 'On Request'}
+                </button>
+              </div>
+              <input
+                type="number"
+                min={0}
+                value={startingPrice}
+                onChange={(e) => setStartingPrice(e.target.value)}
+                placeholder="0 = Price on Request"
+                className="input-luxury h-10 text-xs mt-1"
+              />
+              <p className="text-[10px] text-muted mt-1">0 = Price on Request (varies by season &amp; dates)</p>
             </div>
             <div>
               <label className="label-luxury">GST Rate (%)</label>
