@@ -17,6 +17,7 @@ import { Throttle } from '@nestjs/throttler';
 import { Public } from '../../decorators/public.decorator';
 import { CurrentUser, AuthenticatedUser } from '../../decorators/current-user.decorator';
 import { AuthService } from './auth.service';
+import { resolveUploadedImageUrl } from '../../common/utils/cloudinary.util';
 import {
   LoginDto,
   RefreshTokenDto,
@@ -130,7 +131,7 @@ export class AuthController {
           cb(null, `avatar-${Date.now()}-${randomBytes(4).toString('hex')}${safeExt}`);
         },
       }),
-      limits: { fileSize: 5 * 1024 * 1024 },
+      limits: { fileSize: 2 * 1024 * 1024 },
       fileFilter: (_req, file, cb) => {
         if (!/^image\/(jpeg|jpg|png|webp)$/.test(file.mimetype)) {
           return cb(new BadRequestException('Only JPG, PNG, or WEBP images are allowed.'), false);
@@ -139,11 +140,10 @@ export class AuthController {
       },
     }),
   )
-  uploadAvatar(@CurrentUser() user: AuthenticatedUser, @UploadedFile() file: Express.Multer.File) {
+  async uploadAvatar(@CurrentUser() user: AuthenticatedUser, @UploadedFile() file: Express.Multer.File) {
     if (!file) throw new BadRequestException('Please choose an image file.');
-    const port = process.env.PORT || 4000;
-    const baseUrl = process.env.PUBLIC_API_ORIGIN || `http://localhost:${port}`;
-    return this.authService.updateAvatar(user.id, `${baseUrl}/uploads/${file.filename}`);
+    const url = await resolveUploadedImageUrl(file, 'hotel-travel-mitra/avatars');
+    return this.authService.updateAvatar(user.id, url);
   }
 
   @Delete('profile/avatar')

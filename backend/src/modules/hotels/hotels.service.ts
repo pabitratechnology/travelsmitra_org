@@ -139,6 +139,7 @@ export class HotelsService {
         banquets: true,
         weddingVenues: { include: { packages: true } },
         eventConfig: true,
+        seo: true,
         propertyVenues: { where: { isActive: true }, orderBy: { createdAt: 'desc' } },
         eventPackages: { where: { isActive: true }, orderBy: [{ isPopular: 'desc' }, { createdAt: 'asc' }] },
         reviews: {

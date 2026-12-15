@@ -22,6 +22,7 @@ import { Roles } from '../../decorators/roles.decorator';
 import { AuthenticatedUser, CurrentUser } from '../../decorators/current-user.decorator';
 import { HotelsService } from './hotels.service';
 import { CreateHotelDto, FilterHotelsDto, UpdateHotelApprovalDto } from './dto/hotel.dto';
+import { resolveUploadedImageUrl } from '../../common/utils/cloudinary.util';
 
 @Controller('hotels')
 export class HotelsController {
@@ -124,7 +125,7 @@ export class HotelsController {
           cb(null, `hotel-${Date.now()}-${randomBytes(4).toString('hex')}${safeExt}`);
         },
       }),
-      limits: { fileSize: 8 * 1024 * 1024 },
+      limits: { fileSize: 3 * 1024 * 1024 },
       fileFilter: (_req, file, cb) => {
         if (!/^image\/(jpeg|jpg|png|webp)$/.test(file.mimetype)) {
           return cb(new BadRequestException('Only JPG, PNG, or WEBP images are allowed.'), false);
@@ -133,19 +134,18 @@ export class HotelsController {
       },
     }),
   )
-  uploadHotelImage(
+  async uploadHotelImage(
     @Param('id') id: string,
     @UploadedFile() file: Express.Multer.File,
     @Body() body: { altText?: string; isCover?: string; displayOrder?: string },
     @CurrentUser() user: AuthenticatedUser,
   ) {
     if (!file) throw new BadRequestException('Please select an image file to upload.');
-    const port = process.env.PORT || 4000;
-    const baseUrl = process.env.PUBLIC_API_ORIGIN || `http://localhost:${port}`;
+    const url = await resolveUploadedImageUrl(file, 'hotel-travel-mitra/hotels');
     return this.hotelsService.addHotelImage(
       id,
       {
-        url: `${baseUrl}/uploads/${file.filename}`,
+        url,
         altText: body?.altText || file.originalname,
         isCover: body?.isCover === 'true',
         displayOrder: body?.displayOrder !== undefined ? Number(body.displayOrder) : undefined,
