@@ -124,7 +124,7 @@ export class AuthController {
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({
-        destination: './uploads',
+        destination: (_req, _file, cb) => cb(null, process.env.UPLOAD_DIR || './uploads'),
         filename: (_req, file, cb) => {
           const safeExt = extname(file.originalname).toLowerCase() || '.jpg';
           cb(null, `avatar-${Date.now()}-${randomBytes(4).toString('hex')}${safeExt}`);

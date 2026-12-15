@@ -118,7 +118,7 @@ export class HotelsController {
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({
-        destination: './uploads',
+        destination: (_req, _file, cb) => cb(null, process.env.UPLOAD_DIR || './uploads'),
         filename: (_req, file, cb) => {
           const safeExt = extname(file.originalname).toLowerCase() || '.jpg';
           cb(null, `hotel-${Date.now()}-${randomBytes(4).toString('hex')}${safeExt}`);
@@ -179,7 +179,7 @@ export class HotelsController {
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({
-        destination: './uploads',
+        destination: (_req, _file, cb) => cb(null, process.env.UPLOAD_DIR || './uploads'),
         filename: (_req, file, cb) => {
           const safeExt = extname(file.originalname).toLowerCase() || '.pdf';
           cb(null, `doc-${Date.now()}-${randomBytes(4).toString('hex')}${safeExt}`);
