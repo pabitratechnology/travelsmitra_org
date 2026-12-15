@@ -166,8 +166,41 @@ export function HotelDetailScreen({ route }: any) {
           <View style={styles.box}>
             <Text style={styles.boxTitle}>About This Property</Text>
             <Text style={styles.desc}>{hotel.description}</Text>
+            {Array.isArray(hotel.highlights) && hotel.highlights.length > 0 && (
+              <View style={{ marginTop: 6, gap: 4 }}>
+                {hotel.highlights.map((hl: string) => (
+                  <Text key={hl} style={{ fontSize: 12, fontWeight: '700', color: COLORS.teal }}>
+                    ✓ {hl}
+                  </Text>
+                ))}
+              </View>
+            )}
           </View>
         )}
+
+        {/* House Rules, Policies & Terms */}
+        <View style={styles.box}>
+          <Text style={styles.boxTitle}>Policies, House Rules &amp; Terms</Text>
+          {[
+            { label: 'Early Check-In', val: hotel.earlyCheckInPolicy },
+            { label: 'Late Check-Out', val: hotel.lateCheckOutPolicy },
+            { label: 'Child Policy', val: hotel.childPolicy },
+            { label: 'Pet Policy', val: hotel.petPolicy },
+            { label: 'Smoking Policy', val: hotel.smokingPolicy },
+            { label: 'ID Requirement', val: hotel.idRequirement || 'Valid Govt Photo ID required at check-in.' },
+            { label: 'No-Show Policy', val: hotel.noShowPolicy },
+            { label: 'Advance Payment', val: hotel.advancePaymentPolicy },
+            { label: 'Property Terms', val: hotel.policies },
+            { label: 'Cancellation & Refund', val: hotel.cancellationPolicy },
+          ]
+            .filter((p) => Boolean(p.val))
+            .map((p) => (
+              <View key={p.label} style={{ paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: COLORS.navy }}>{p.label}</Text>
+                <Text style={{ fontSize: 12, color: COLORS.muted, marginTop: 1 }}>{p.val}</Text>
+              </View>
+            ))}
+        </View>
 
         {/* Facilities */}
         {Array.isArray(hotel.facilities) && hotel.facilities.length > 0 && (
