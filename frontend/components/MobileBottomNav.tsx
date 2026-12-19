@@ -58,15 +58,21 @@ export function MobileBottomNav() {
 
   useEffect(() => {
     syncSession();
+    const onTabEvent = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (detail) {
+        setQueryStr(detail === 'overview' ? '' : `?tab=${detail}`);
+      }
+    };
     window.addEventListener('tm-auth-change', syncSession);
     window.addEventListener('storage', syncSession);
     window.addEventListener('popstate', syncSession);
-    window.addEventListener('tm-dashboard-tab', syncSession);
+    window.addEventListener('tm-dashboard-tab', onTabEvent);
     return () => {
       window.removeEventListener('tm-auth-change', syncSession);
       window.removeEventListener('storage', syncSession);
       window.removeEventListener('popstate', syncSession);
-      window.removeEventListener('tm-dashboard-tab', syncSession);
+      window.removeEventListener('tm-dashboard-tab', onTabEvent);
     };
   }, [pathname]);
 
