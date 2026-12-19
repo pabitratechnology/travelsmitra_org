@@ -181,6 +181,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${cormorant.variable} ${jakarta.variable}`}>
       <head>
+        <link rel="preload" as="image" href="/images/hero-resort.jpg" fetchPriority="high" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_SCHEMA) }}
@@ -207,14 +208,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script
           id="gtm-tr9j7wsf"
           src="https://www.googletagmanager.com/gtm.js?id=GTM-TR9J7WSF"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
         <Script
           id="gtm-mqqndrn8"
           src="https://www.googletagmanager.com/gtm.js?id=GTM-MQQNDR8N"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="gtag-datalayer-init" strategy="afterInteractive">
+        <Script id="gtag-datalayer-init" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
@@ -223,7 +224,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Script>
 
         {/* Microsoft Clarity */}
-        <Script id="ms-clarity-zsysr2ta61" strategy="afterInteractive">
+        <Script id="ms-clarity-zsysr2ta61" strategy="lazyOnload">
           {`
             (function(c,l,a,r,i,t,y){
                 c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};

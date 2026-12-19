@@ -133,12 +133,12 @@ export function MobileAppPromoSection() {
                 setSent(false);
               }}
               placeholder="Enter email or mobile for instant link"
-              className="flex-1 h-11 rounded-lg border border-ivory-deep bg-white px-4 text-xs sm:text-sm text-charcoal shadow-sm focus:border-[#E8641F] focus:outline-none focus:ring-2 focus:ring-[#E8641F]/15"
+              className="flex-1 h-11 rounded-lg border border-ivory-deep bg-white px-4 text-xs sm:text-sm text-charcoal shadow-sm focus:border-[#B84514] focus:outline-none focus:ring-2 focus:ring-[#B84514]/15"
             />
             <button
               type="submit"
               disabled={submitting}
-              className="h-11 rounded-lg bg-[#E8641F] hover:bg-[#D15514] px-6 text-xs font-bold text-white shadow-md shrink-0 transition-colors disabled:opacity-60"
+              className="h-11 rounded-lg bg-[#B84514] hover:bg-[#9E390E] px-6 text-xs font-bold text-white shadow-md shrink-0 transition-colors disabled:opacity-60"
             >
               {submitting ? 'Sending...' : sent ? 'Saved ✓' : 'Send Link'}
             </button>
@@ -152,7 +152,7 @@ export function MobileAppPromoSection() {
             <p className="text-xs text-muted inline-flex items-center gap-2 flex-wrap">
               <span className="text-emerald-700 font-semibold">✓ Free Android &amp; iOS</span>
               <span>·</span>
-              <span className="text-[#E8641F] font-semibold">Direct Concierge Quote Alerts</span>
+              <span className="text-[#B84514] font-semibold">Direct Concierge Quote Alerts</span>
             </p>
           )}
         </div>
@@ -193,7 +193,7 @@ export function MobileAppPromoSection() {
               <div className="rounded-[26px] bg-white p-3 space-y-2.5 text-left">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[#142C3E]">
-                    <span className="h-4 w-4 rounded bg-[#E8641F] text-white text-[9px] font-bold flex items-center justify-center">
+                    <span className="h-4 w-4 rounded bg-[#B84514] text-white text-[9px] font-bold flex items-center justify-center">
                       T
                     </span>
                     Hotel Travel Mitra
@@ -226,14 +226,14 @@ export function MobileAppPromoSection() {
                   </div>
                   <Link
                     href={phoneCard.href}
-                    className="block w-full rounded-md bg-[#E8641F] hover:bg-[#D15514] py-1.5 text-center text-[9px] font-bold text-white transition-colors"
+                    className="block w-full rounded-md bg-[#B84514] hover:bg-[#9E390E] py-1.5 text-center text-[9px] font-bold text-white transition-colors"
                   >
                     {phoneCard.cta}
                   </Link>
                 </div>
 
                 <div className="grid grid-cols-2 gap-1.5 text-[8px] font-bold text-center">
-                  <span className="rounded-md bg-orange-50 text-[#E8641F] py-1">290+ Stays</span>
+                  <span className="rounded-md bg-orange-50 text-[#B84514] py-1">290+ Stays</span>
                   <span className="rounded-md bg-emerald-50 text-emerald-700 py-1">30 Districts</span>
                 </div>
 
@@ -241,21 +241,21 @@ export function MobileAppPromoSection() {
                   <button
                     type="button"
                     onClick={() => setPhoneTab('explore')}
-                    className={cn('inline-flex flex-col items-center', phoneTab === 'explore' ? 'text-[#E8641F] font-bold' : 'text-muted')}
+                    className={cn('inline-flex flex-col items-center', phoneTab === 'explore' ? 'text-[#B84514] font-bold' : 'text-muted')}
                   >
                     <Search className="h-3 w-3" /> Home
                   </button>
                   <button
                     type="button"
                     onClick={() => setPhoneTab('hotels')}
-                    className={cn('inline-flex flex-col items-center', phoneTab === 'hotels' ? 'text-[#E8641F] font-bold' : 'text-muted')}
+                    className={cn('inline-flex flex-col items-center', phoneTab === 'hotels' ? 'text-[#B84514] font-bold' : 'text-muted')}
                   >
                     <Building2 className="h-3 w-3" /> Hotels
                   </button>
                   <button
                     type="button"
                     onClick={() => setPhoneTab('weddings')}
-                    className={cn('inline-flex flex-col items-center', phoneTab === 'weddings' ? 'text-[#E8641F] font-bold' : 'text-muted')}
+                    className={cn('inline-flex flex-col items-center', phoneTab === 'weddings' ? 'text-[#B84514] font-bold' : 'text-muted')}
                   >
                     <CalendarHeart className="h-3 w-3" /> Weddings
                   </button>

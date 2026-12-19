@@ -138,20 +138,24 @@ export function AnimatedHero() {
             </motion.div>
           </AnimatePresence>
 
-          {/* Minimal Dot Indicators */}
-          <div className="mt-8 flex items-center gap-2">
+          {/* Minimal Dot Indicators with >=24px Touch Targets */}
+          <div className="mt-8 flex items-center gap-1">
             {HERO_SLIDES.map((s, idx) => (
               <button
                 key={s.src}
                 type="button"
                 onClick={() => setSlideIdx(idx)}
                 aria-label={`Show slide ${idx + 1}: ${s.eyebrow}`}
-                className={
-                  idx === slideIdx
-                    ? 'h-1.5 w-7 rounded-full bg-white transition-all duration-300'
-                    : 'h-1.5 w-2 rounded-full bg-white/45 hover:bg-white/80 transition-all duration-300'
-                }
-              />
+                className="min-h-[24px] min-w-[24px] flex items-center justify-center"
+              >
+                <span
+                  className={
+                    idx === slideIdx
+                      ? 'h-1.5 w-7 rounded-full bg-white transition-all duration-300'
+                      : 'h-1.5 w-2 rounded-full bg-white/45 hover:bg-white/80 transition-all duration-300'
+                  }
+                />
+              </button>
             ))}
           </div>
         </div>

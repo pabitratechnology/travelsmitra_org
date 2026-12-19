@@ -35,7 +35,7 @@
   }
 
   .btn-gold {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold tracking-wide text-white shadow-sm transition-all duration-200 hover:bg-gold-dark focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2 disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-[#9A6E24] px-6 py-3 text-sm font-semibold tracking-wide text-white shadow-sm transition-all duration-200 hover:bg-[#7D581B] focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2 disabled:opacity-60;
   }
 
   .btn-outline {
