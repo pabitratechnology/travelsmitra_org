@@ -33,7 +33,7 @@ export function MobileBottomNav() {
   const [roleGroup, setRoleGroup] = useState<RoleGroup>('GUEST');
   const [queryStr, setQueryStr] = useState('');
 
-  useEffect(() => {
+  const syncSession = () => {
     setQueryStr(typeof window !== 'undefined' ? window.location.search : '');
     try {
       const token = window.localStorage.getItem('tm_access_token');
@@ -54,6 +54,20 @@ export function MobileBottomNav() {
     } catch {
       setRoleGroup('GUEST');
     }
+  };
+
+  useEffect(() => {
+    syncSession();
+    window.addEventListener('tm-auth-change', syncSession);
+    window.addEventListener('storage', syncSession);
+    window.addEventListener('popstate', syncSession);
+    window.addEventListener('tm-dashboard-tab', syncSession);
+    return () => {
+      window.removeEventListener('tm-auth-change', syncSession);
+      window.removeEventListener('storage', syncSession);
+      window.removeEventListener('popstate', syncSession);
+      window.removeEventListener('tm-dashboard-tab', syncSession);
+    };
   }, [pathname]);
 
   const isInAdminPanel = pathname.startsWith('/dashboard/admin');
@@ -194,6 +208,16 @@ export function MobileBottomNav() {
             <Link
               key={item.label}
               href={item.href}
+              onClick={() => {
+                if (typeof window === 'undefined') return;
+                const qIdx = item.href.indexOf('?');
+                const nextSearch = qIdx >= 0 ? item.href.slice(qIdx) : '';
+                setQueryStr(nextSearch);
+                if (item.href.startsWith('/dashboard/admin') || item.href.startsWith('/dashboard/partner')) {
+                  const t = new URLSearchParams(nextSearch).get('tab') || 'overview';
+                  window.dispatchEvent(new CustomEvent('tm-dashboard-tab', { detail: t }));
+                }
+              }}
               className={cn(
                 'relative flex flex-col items-center justify-center gap-1 text-[10px] font-bold tracking-wide transition-colors',
                 active ? 'text-gold-dark' : 'text-muted hover:text-forest',

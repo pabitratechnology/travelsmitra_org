@@ -55,8 +55,18 @@ export default function PartnerDashboardPage() {
       }
     };
     syncTab();
+    const onTabEvent = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail as PartnerTab | undefined;
+      if (detail && ['overview', 'properties', 'events', 'enquiries', 'add', 'profile', 'support'].includes(detail)) {
+        setActiveTab(detail);
+      }
+    };
     window.addEventListener('popstate', syncTab);
-    return () => window.removeEventListener('popstate', syncTab);
+    window.addEventListener('tm-dashboard-tab', onTabEvent);
+    return () => {
+      window.removeEventListener('popstate', syncTab);
+      window.removeEventListener('tm-dashboard-tab', onTabEvent);
+    };
   }, []);
 
   useEffect(() => {

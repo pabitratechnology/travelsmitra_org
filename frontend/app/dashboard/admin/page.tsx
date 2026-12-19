@@ -82,10 +82,27 @@ export default function AdminDashboardPage() {
       'commissions',
       'settings',
     ];
-    const tabParam = new URLSearchParams(window.location.search).get('tab') as AdminTab | null;
-    if (tabParam && validTabs.includes(tabParam)) {
-      setActiveTab(tabParam);
-    }
+    const syncFromUrl = () => {
+      const tabParam = new URLSearchParams(window.location.search).get('tab') as AdminTab | null;
+      if (tabParam && validTabs.includes(tabParam)) {
+        setActiveTab(tabParam);
+      } else {
+        setActiveTab('overview');
+      }
+    };
+    syncFromUrl();
+    const onTabEvent = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail as AdminTab | undefined;
+      if (detail && validTabs.includes(detail)) {
+        setActiveTab(detail);
+      }
+    };
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('tm-dashboard-tab', onTabEvent);
+    return () => {
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('tm-dashboard-tab', onTabEvent);
+    };
   }, []);
   const [leadFilter, setLeadFilter] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -461,6 +478,19 @@ export default function AdminDashboardPage() {
                       : 'Add New'}
                 </>
               )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                clearStoredSession();
+                router.push('/login');
+              }}
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="lg:hidden inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-bold text-red-700"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden xs:inline">Sign Out</span>
             </button>
             {['crm', 'hotels', 'partners', 'users'].includes(activeTab) && (
               <div className="hidden sm:block relative w-64">

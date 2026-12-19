@@ -24,6 +24,7 @@ export function setStoredSession(accessToken: string, refreshToken: string, user
   window.localStorage.setItem('tm_refresh_token', refreshToken);
   window.localStorage.setItem('tm_user', JSON.stringify(user));
   document.cookie = `tm_role=${(user as { role?: string })?.role || ''}; path=/; max-age=2592000; SameSite=Lax`;
+  window.dispatchEvent(new Event('tm-auth-change'));
 }
 
 export function clearStoredSession() {
@@ -32,6 +33,7 @@ export function clearStoredSession() {
   window.localStorage.removeItem('tm_refresh_token');
   window.localStorage.removeItem('tm_user');
   document.cookie = 'tm_role=; path=/; max-age=0';
+  window.dispatchEvent(new Event('tm-auth-change'));
 }
 
 let refreshPromise: Promise<string | null> | null = null;
