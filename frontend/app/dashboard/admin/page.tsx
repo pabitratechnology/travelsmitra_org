@@ -705,7 +705,7 @@ export default function AdminDashboardPage() {
           {/* QUOTATION STUDIO */}
           {activeTab === 'quotations' && (
             <AdminQuotationBuilder
-              enquiries={enquiries}
+              enquiries={leadEnquiries}
               hotels={hotels}
               initialEnquiry={quotationEnquiry}
               onQuotationSent={() => qc.invalidateQueries({ queryKey: ['admin-enquiries'] })}
