@@ -55,13 +55,18 @@ export class RoomTypesService {
     id: string,
     dto: {
       name?: string;
+      category?: RoomCategory;
       description?: string;
       weekdayPrice?: number;
       weekendPrice?: number;
       extraGuestCharge?: number;
       totalInventory?: number;
       maxAdults?: number;
+      maxChildren?: number;
       bedConfiguration?: string;
+      sizeSqFt?: number;
+      amenities?: string[];
+      isActive?: boolean;
     },
     user: AuthenticatedUser,
   ) {
@@ -78,16 +83,49 @@ export class RoomTypesService {
       where: { id },
       data: {
         ...(dto.name ? { name: dto.name.trim() } : {}),
-        ...(dto.description ? { description: dto.description } : {}),
+        ...(dto.category ? { category: dto.category } : {}),
+        ...(dto.description !== undefined ? { description: dto.description } : {}),
         ...(dto.weekdayPrice !== undefined ? { weekdayPrice: Number(dto.weekdayPrice) } : {}),
         ...(dto.weekendPrice !== undefined ? { weekendPrice: Number(dto.weekendPrice) } : {}),
         ...(dto.extraGuestCharge !== undefined ? { extraGuestCharge: Number(dto.extraGuestCharge) } : {}),
         ...(dto.totalInventory !== undefined ? { totalInventory: Number(dto.totalInventory) } : {}),
         ...(dto.maxAdults !== undefined ? { maxAdults: Number(dto.maxAdults) } : {}),
+        ...(dto.maxChildren !== undefined ? { maxChildren: Number(dto.maxChildren) } : {}),
         ...(dto.bedConfiguration ? { bedConfiguration: dto.bedConfiguration } : {}),
+        ...(dto.sizeSqFt !== undefined ? { sizeSqFt: Number(dto.sizeSqFt) || null } : {}),
+        ...(dto.amenities !== undefined ? { amenities: JSON.stringify(dto.amenities) } : {}),
+        ...(dto.isActive !== undefined ? { isActive: Boolean(dto.isActive) } : {}),
       },
     });
     return { success: true, message: 'Room category updated.', data: updated };
+  }
+
+  async remove(id: string, user: AuthenticatedUser) {
+    const rt = await this.prisma.roomType.findUnique({
+      where: { id },
+      include: {
+        hotel: { select: { partnerId: true } },
+        _count: { select: { bookings: true } },
+      },
+    });
+    if (!rt) throw new NotFoundException('Room type not found.');
+    if (user.role === RoleName.HOTEL_PARTNER && rt.hotel.partnerId !== user.partnerId) {
+      throw new ForbiddenException('Unauthorized.');
+    }
+
+    if ((rt._count?.bookings ?? 0) > 0) {
+      await this.prisma.roomType.update({
+        where: { id },
+        data: { isActive: false },
+      });
+      return {
+        success: true,
+        message: 'Room category archived (existing bookings preserved).',
+      };
+    }
+
+    await this.prisma.roomType.delete({ where: { id } });
+    return { success: true, message: 'Room category removed permanently.' };
   }
 
   async upsertInventory(

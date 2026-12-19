@@ -353,6 +353,11 @@ export const dashboardService = {
       auth: true,
       body: JSON.stringify(payload),
     }),
+  deleteRoomType: (id: string) =>
+    apiFetch<ApiResponse<Record<string, unknown>>>(`/room-types/${id}`, {
+      method: 'DELETE',
+      auth: true,
+    }),
   createUserSupportTicket: (payload: {
     contactName: string;
     contactEmail: string;
@@ -440,5 +445,82 @@ export const dashboardService = {
       method: 'POST',
       auth: true,
       body: JSON.stringify(payload),
+    }),
+  sendDirectQuotation: (payload: Record<string, unknown>) =>
+    apiFetch<ApiResponse<Record<string, unknown>>>('/enquiries/send-quotation-direct', {
+      method: 'POST',
+      auth: true,
+      body: JSON.stringify(payload),
+    }),
+  listQuotations: () =>
+    apiFetch<
+      ApiResponse<{
+        quotations: Record<string, unknown>[];
+        trashedQuotations: Record<string, unknown>[];
+        presets: Record<string, unknown>[];
+        stats: {
+          total: number;
+          draft: number;
+          sent: number;
+          confirmed: number;
+          completed: number;
+          cancelled: number;
+          trashed: number;
+          totalQuotedValue: number;
+          confirmedValue: number;
+          conversionRate: number;
+        };
+      }>
+    >('/enquiries/quotations', { auth: true }),
+  updateQuotationStatus: (qid: string, status: string) =>
+    apiFetch<ApiResponse<Record<string, unknown>>>(`/enquiries/quotations/${qid}/status`, {
+      method: 'PATCH',
+      auth: true,
+      body: JSON.stringify({ status }),
+    }),
+  restoreQuotation: (qid: string) =>
+    apiFetch<ApiResponse<Record<string, unknown>>>(`/enquiries/quotations/${qid}/restore`, {
+      method: 'POST',
+      auth: true,
+    }),
+  permanentDeleteQuotation: (qid: string) =>
+    apiFetch<ApiResponse<Record<string, unknown>>>(`/enquiries/quotations/${qid}/permanent`, {
+      method: 'DELETE',
+      auth: true,
+    }),
+  saveQuotation: (payload: Record<string, unknown>) =>
+    apiFetch<ApiResponse<Record<string, unknown>> & { presets?: Record<string, unknown>[] }>(
+      '/enquiries/quotations',
+      {
+        method: 'POST',
+        auth: true,
+        body: JSON.stringify(payload),
+      },
+    ),
+  sendSavedQuotation: (qid: string) =>
+    apiFetch<ApiResponse<Record<string, unknown>>>(`/enquiries/quotations/${qid}/send`, {
+      method: 'POST',
+      auth: true,
+    }),
+  confirmQuotation: (qid: string) =>
+    apiFetch<ApiResponse<Record<string, unknown>>>(`/enquiries/quotations/${qid}/confirm`, {
+      method: 'POST',
+      auth: true,
+    }),
+  deleteQuotation: (qid: string) =>
+    apiFetch<ApiResponse<Record<string, unknown>>>(`/enquiries/quotations/${qid}`, {
+      method: 'DELETE',
+      auth: true,
+    }),
+  saveQuotationPreset: (payload: Record<string, unknown>) =>
+    apiFetch<ApiResponse<Record<string, unknown>>>('/enquiries/quotation-presets', {
+      method: 'POST',
+      auth: true,
+      body: JSON.stringify(payload),
+    }),
+  deleteQuotationPreset: (pid: string) =>
+    apiFetch<ApiResponse<Record<string, unknown>>>(`/enquiries/quotation-presets/${pid}`, {
+      method: 'DELETE',
+      auth: true,
     }),
 };

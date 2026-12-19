@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BedDouble, CalendarHeart, CheckCircle2, ExternalLink, FileCheck2, Globe2, Image as ImageIcon, Plus, Save, UploadCloud, X } from 'lucide-react';
+import { BedDouble, CalendarHeart, CheckCircle2, ExternalLink, FileCheck2, Globe2, Image as ImageIcon, Pencil, Plus, Save, Trash2, UploadCloud, X } from 'lucide-react';
 import { dashboardService } from '@/services/catalog.service';
 import { HotelGalleryManager } from '@/components/HotelGalleryManager';
 import { HotelEventsManager } from '@/components/HotelEventsManager';
@@ -69,13 +69,36 @@ export function HotelEditDrawer({
   const [seoSecondary, setSeoSecondary] = useState('');
   const [seoIndex, setSeoIndex] = useState(true);
 
-  // New Room Category fields
+  // Room Category Add / Edit fields
+  const [editingRoomId, setEditingRoomId] = useState<string | null>(null);
   const [roomName, setRoomName] = useState('');
   const [roomCategory, setRoomCategory] = useState('DELUXE');
+  const [roomDesc, setRoomDesc] = useState('');
   const [roomWeekday, setRoomWeekday] = useState('');
   const [roomWeekend, setRoomWeekend] = useState('');
+  const [roomExtraGuest, setRoomExtraGuest] = useState('0');
   const [roomInv, setRoomInv] = useState('5');
   const [roomBed, setRoomBed] = useState('1 King Bed');
+  const [roomAdults, setRoomAdults] = useState('2');
+  const [roomChildren, setRoomChildren] = useState('1');
+  const [roomSizeSqFt, setRoomSizeSqFt] = useState('');
+  const [roomAmenities, setRoomAmenities] = useState('');
+
+  const resetRoomForm = () => {
+    setEditingRoomId(null);
+    setRoomName('');
+    setRoomCategory('DELUXE');
+    setRoomDesc('');
+    setRoomWeekday('');
+    setRoomWeekend('');
+    setRoomExtraGuest('0');
+    setRoomInv('5');
+    setRoomBed('1 King Bed');
+    setRoomAdults('2');
+    setRoomChildren('1');
+    setRoomSizeSqFt('');
+    setRoomAmenities('');
+  };
 
   // New Gallery Image fields
   const [imgUrl, setImgUrl] = useState('');
@@ -230,29 +253,85 @@ export function HotelEditDrawer({
     onError: (e) => setErrMsg((e as Error).message),
   });
 
-  const addRoomMut = useMutation({
-    mutationFn: () =>
-      dashboardService.createRoomType({
+  const saveRoomMut = useMutation({
+    mutationFn: () => {
+      const amenitiesArr = roomAmenities
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const payload = {
         hotelId,
-        name: roomName,
+        name: roomName.trim(),
         category: roomCategory,
-        description: `${roomName} with modern hospitality amenities.`,
-        maxAdults: 2,
-        bedConfiguration: roomBed,
-        weekdayPrice: Number(roomWeekday),
-        weekendPrice: Number(roomWeekend || roomWeekday),
+        description: roomDesc.trim() || `${roomName.trim()} with modern hospitality amenities.`,
+        maxAdults: Number(roomAdults) || 2,
+        maxChildren: Number(roomChildren) || 1,
+        bedConfiguration: roomBed.trim() || '1 King Bed',
+        sizeSqFt: roomSizeSqFt ? Number(roomSizeSqFt) : undefined,
+        amenities: amenitiesArr,
+        weekdayPrice: Number(roomWeekday) || 0,
+        weekendPrice: Number(roomWeekend || roomWeekday) || 0,
+        extraGuestCharge: Number(roomExtraGuest) || 0,
         totalInventory: Number(roomInv) || 5,
-      }),
+      };
+      return editingRoomId
+        ? dashboardService.updateRoomType(editingRoomId, payload)
+        : dashboardService.createRoomType(payload);
+    },
     onSuccess: () => {
-      setFeedback('New room category added.');
-      setRoomName('');
-      setRoomWeekday('');
-      setRoomWeekend('');
+      setFeedback(editingRoomId ? 'Room category updated in database.' : 'New room category added.');
+      setErrMsg(null);
+      resetRoomForm();
       qc.invalidateQueries({ queryKey: ['hotel-manage', hotelId] });
       qc.invalidateQueries({ queryKey: ['admin-hotels'] });
+      qc.invalidateQueries({ queryKey: ['partner-hotels'] });
+      qc.invalidateQueries({ queryKey: ['hotels'] });
     },
     onError: (e) => setErrMsg((e as Error).message),
   });
+
+  const deleteRoomMut = useMutation({
+    mutationFn: (id: string) => dashboardService.deleteRoomType(id),
+    onSuccess: (res, id) => {
+      setFeedback(res?.message || 'Room category removed.');
+      setErrMsg(null);
+      if (editingRoomId === id) resetRoomForm();
+      qc.invalidateQueries({ queryKey: ['hotel-manage', hotelId] });
+      qc.invalidateQueries({ queryKey: ['admin-hotels'] });
+      qc.invalidateQueries({ queryKey: ['partner-hotels'] });
+      qc.invalidateQueries({ queryKey: ['hotels'] });
+    },
+    onError: (e) => setErrMsg((e as Error).message),
+  });
+
+  const startEditRoom = (rt: Record<string, unknown>) => {
+    setEditingRoomId(String(rt.id));
+    setRoomName(String(rt.name || ''));
+    setRoomCategory(String(rt.category || 'DELUXE'));
+    setRoomDesc(String(rt.description || ''));
+    setRoomWeekday(String(rt.weekdayPrice ?? ''));
+    setRoomWeekend(String(rt.weekendPrice ?? ''));
+    setRoomExtraGuest(String(rt.extraGuestCharge ?? '0'));
+    setRoomInv(String(rt.totalInventory ?? '5'));
+    setRoomBed(String(rt.bedConfiguration || '1 King Bed'));
+    setRoomAdults(String(rt.maxAdults ?? '2'));
+    setRoomChildren(String(rt.maxChildren ?? '1'));
+    setRoomSizeSqFt(rt.sizeSqFt ? String(rt.sizeSqFt) : '');
+    let parsedAmenities = '';
+    try {
+      const raw = rt.amenities;
+      if (Array.isArray(raw)) parsedAmenities = raw.join(', ');
+      else if (typeof raw === 'string' && raw.trim().startsWith('[')) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) parsedAmenities = arr.join(', ');
+      }
+    } catch {
+      parsedAmenities = '';
+    }
+    setRoomAmenities(parsedAmenities);
+    setErrMsg(null);
+    setFeedback(null);
+  };
 
   const addImageMut = useMutation({
     mutationFn: () =>
@@ -491,51 +570,183 @@ export function HotelEditDrawer({
               {tab === 'rooms' && (
                 <div className="space-y-5">
                   <div className="space-y-3">
-                    {roomTypes.map((rt) => (
-                      <div key={String(rt.id)} className="bg-white border border-ivory-deep rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                          <span className="badge-gold mb-1">{String(rt.category)}</span>
-                          <p className="font-serif text-lg font-bold text-forest">{String(rt.name)}</p>
-                          <p className="text-xs text-muted">
-                            {String(rt.bedConfiguration)} · {String(rt.totalInventory)} units · Up to {String(rt.maxAdults)} adults
-                          </p>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <p className="font-serif text-xl font-bold text-forest">{formatInr(rt.weekdayPrice as number)}</p>
-                          <p className="text-[11px] text-muted">Weekend: {formatInr(rt.weekendPrice as number)}</p>
-                        </div>
+                    {roomTypes.length === 0 ? (
+                      <div className="rounded-xl border border-dashed border-ivory-deep bg-white p-6 text-center text-xs text-muted">
+                        No room categories added yet. Use the form below to add your first room category.
                       </div>
-                    ))}
+                    ) : (
+                      roomTypes.map((rt) => {
+                        const isEditing = editingRoomId === String(rt.id);
+                        return (
+                          <div
+                            key={String(rt.id)}
+                            className={cn(
+                              'bg-white border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition',
+                              isEditing ? 'border-gold ring-2 ring-gold/25' : 'border-ivory-deep',
+                            )}
+                          >
+                            <div className="space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="badge-gold">{String(rt.category)}</span>
+                                {rt.sizeSqFt ? (
+                                  <span className="text-[11px] font-semibold text-muted">
+                                    {String(rt.sizeSqFt)} sq.ft
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className="font-serif text-lg font-bold text-forest">{String(rt.name)}</p>
+                              <p className="text-xs text-muted">
+                                {String(rt.bedConfiguration)} · {String(rt.totalInventory)} units · Up to {String(rt.maxAdults)} adults, {String(rt.maxChildren ?? 1)} child
+                              </p>
+                              {rt.description ? (
+                                <p className="text-[11px] text-charcoal/80 line-clamp-2">{String(rt.description)}</p>
+                              ) : null}
+                            </div>
+                            <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                              <div className="text-left sm:text-right">
+                                <p className="font-serif text-xl font-bold text-forest">
+                                  {formatInr(rt.weekdayPrice as number)}
+                                </p>
+                                <p className="text-[11px] text-muted">
+                                  Weekend: {formatInr(rt.weekendPrice as number)}
+                                  {Number(rt.extraGuestCharge || 0) > 0
+                                    ? ` · Extra: ${formatInr(rt.extraGuestCharge as number)}`
+                                    : ''}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => startEditRoom(rt)}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-forest/20 bg-ivory px-2.5 py-1.5 text-[11px] font-semibold text-forest hover:bg-forest hover:text-white transition"
+                                >
+                                  <Pencil className="h-3 w-3" /> Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={deleteRoomMut.isPending}
+                                  onClick={() => {
+                                    if (window.confirm(`Remove room category "${String(rt.name)}"?`)) {
+                                      deleteRoomMut.mutate(String(rt.id));
+                                    }
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-600 hover:text-white transition disabled:opacity-50"
+                                >
+                                  <Trash2 className="h-3 w-3" /> Remove
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
                   </div>
 
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
-                      addRoomMut.mutate();
+                      saveRoomMut.mutate();
                     }}
                     className="bg-white border border-gold/40 rounded-xl p-5 space-y-3"
                   >
-                    <h3 className="font-serif text-lg font-bold text-forest flex items-center gap-1.5">
-                      <Plus className="h-4 w-4 text-gold-dark" /> Add Room Category
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input required value={roomName} onChange={(e) => setRoomName(e.target.value)} placeholder="e.g. Presidential Ocean Suite" className="input-luxury h-10 text-xs" />
-                      <select value={roomCategory} onChange={(e) => setRoomCategory(e.target.value)} className="input-luxury h-10 text-xs">
-                        <option value="DELUXE">DELUXE</option>
-                        <option value="PREMIUM">PREMIUM</option>
-                        <option value="EXECUTIVE">EXECUTIVE</option>
-                        <option value="SUITE">SUITE</option>
-                        <option value="PRESIDENTIAL_SUITE">PRESIDENTIAL SUITE</option>
-                        <option value="VILLA">VILLA</option>
-                      </select>
-                      <input required type="number" value={roomWeekday} onChange={(e) => setRoomWeekday(e.target.value)} placeholder="Weekday Tariff (₹)" className="input-luxury h-10 text-xs" />
-                      <input type="number" value={roomWeekend} onChange={(e) => setRoomWeekend(e.target.value)} placeholder="Weekend Tariff (₹)" className="input-luxury h-10 text-xs" />
-                      <input value={roomBed} onChange={(e) => setRoomBed(e.target.value)} placeholder="Bed config (e.g. 1 King Bed)" className="input-luxury h-10 text-xs" />
-                      <input type="number" value={roomInv} onChange={(e) => setRoomInv(e.target.value)} placeholder="Total Units" className="input-luxury h-10 text-xs" />
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-serif text-lg font-bold text-forest flex items-center gap-1.5">
+                        {editingRoomId ? (
+                          <>
+                            <Pencil className="h-4 w-4 text-gold-dark" /> Edit Room Category
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="h-4 w-4 text-gold-dark" /> Add Room Category
+                          </>
+                        )}
+                      </h3>
+                      {editingRoomId && (
+                        <button
+                          type="button"
+                          onClick={resetRoomForm}
+                          className="text-xs font-semibold text-muted hover:text-forest"
+                        >
+                          Cancel Edit
+                        </button>
+                      )}
                     </div>
-                    <button type="submit" disabled={addRoomMut.isPending} className="btn-primary h-9 px-5 text-xs uppercase tracking-wider">
-                      Add Room Category
-                    </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="label-luxury">Room Name *</label>
+                        <input required value={roomName} onChange={(e) => setRoomName(e.target.value)} placeholder="e.g. Presidential Ocean Suite" className="input-luxury h-10 text-xs" />
+                      </div>
+                      <div>
+                        <label className="label-luxury">Category</label>
+                        <select value={roomCategory} onChange={(e) => setRoomCategory(e.target.value)} className="input-luxury h-10 text-xs">
+                          <option value="DELUXE">DELUXE</option>
+                          <option value="PREMIUM">PREMIUM</option>
+                          <option value="EXECUTIVE">EXECUTIVE</option>
+                          <option value="SUITE">SUITE</option>
+                          <option value="PRESIDENTIAL_SUITE">PRESIDENTIAL SUITE</option>
+                          <option value="VILLA">VILLA</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="label-luxury">Weekday Tariff (₹) *</label>
+                        <input required type="number" min={0} value={roomWeekday} onChange={(e) => setRoomWeekday(e.target.value)} placeholder="e.g. 5500" className="input-luxury h-10 text-xs" />
+                      </div>
+                      <div>
+                        <label className="label-luxury">Weekend Tariff (₹)</label>
+                        <input type="number" min={0} value={roomWeekend} onChange={(e) => setRoomWeekend(e.target.value)} placeholder="e.g. 6800" className="input-luxury h-10 text-xs" />
+                      </div>
+                      <div>
+                        <label className="label-luxury">Bed Configuration</label>
+                        <input value={roomBed} onChange={(e) => setRoomBed(e.target.value)} placeholder="e.g. 1 King Bed" className="input-luxury h-10 text-xs" />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="label-luxury">Total Units</label>
+                          <input type="number" min={1} value={roomInv} onChange={(e) => setRoomInv(e.target.value)} className="input-luxury h-10 text-xs" />
+                        </div>
+                        <div>
+                          <label className="label-luxury">Size (sq.ft)</label>
+                          <input type="number" min={0} value={roomSizeSqFt} onChange={(e) => setRoomSizeSqFt(e.target.value)} placeholder="420" className="input-luxury h-10 text-xs" />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 sm:col-span-2">
+                        <div>
+                          <label className="label-luxury">Max Adults</label>
+                          <input type="number" min={1} value={roomAdults} onChange={(e) => setRoomAdults(e.target.value)} className="input-luxury h-10 text-xs" />
+                        </div>
+                        <div>
+                          <label className="label-luxury">Max Children</label>
+                          <input type="number" min={0} value={roomChildren} onChange={(e) => setRoomChildren(e.target.value)} className="input-luxury h-10 text-xs" />
+                        </div>
+                        <div>
+                          <label className="label-luxury">Extra Guest (₹)</label>
+                          <input type="number" min={0} value={roomExtraGuest} onChange={(e) => setRoomExtraGuest(e.target.value)} className="input-luxury h-10 text-xs" />
+                        </div>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="label-luxury">Room Amenities (comma-separated)</label>
+                        <input value={roomAmenities} onChange={(e) => setRoomAmenities(e.target.value)} placeholder="Sea View, Balcony, Wi-Fi, Bathtub, Breakfast Included" className="input-luxury h-10 text-xs" />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="label-luxury">Room Description</label>
+                        <textarea rows={2} value={roomDesc} onChange={(e) => setRoomDesc(e.target.value)} placeholder="Spacious suite overlooking the coastline with private balcony..." className="input-luxury text-xs" />
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button type="submit" disabled={saveRoomMut.isPending} className="btn-primary h-9 px-5 text-xs uppercase tracking-wider">
+                        <Save className="h-3.5 w-3.5" />
+                        {saveRoomMut.isPending
+                          ? 'Saving...'
+                          : editingRoomId
+                          ? 'Save Room Changes'
+                          : 'Add Room Category'}
+                      </button>
+                      {editingRoomId && (
+                        <button type="button" onClick={resetRoomForm} className="h-9 rounded-lg border border-ivory-deep px-4 text-xs font-semibold text-muted hover:text-forest">
+                          Cancel
+                        </button>
+                      )}
+                    </div>
                   </form>
                 </div>
               )}

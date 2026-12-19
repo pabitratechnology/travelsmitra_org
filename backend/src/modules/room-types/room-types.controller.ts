@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Patch, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Param, Patch, Post, Put } from '@nestjs/common';
 import { RoleName, RoomCategory } from '../../common/constants/enums';
 import { Roles } from '../../decorators/roles.decorator';
 import { AuthenticatedUser, CurrentUser } from '../../decorators/current-user.decorator';
@@ -38,17 +38,27 @@ export class RoomTypesController {
     @Body()
     dto: {
       name?: string;
+      category?: RoomCategory;
       description?: string;
       weekdayPrice?: number;
       weekendPrice?: number;
       extraGuestCharge?: number;
       totalInventory?: number;
       maxAdults?: number;
+      maxChildren?: number;
       bedConfiguration?: string;
+      sizeSqFt?: number;
+      amenities?: string[];
+      isActive?: boolean;
     },
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.roomTypesService.update(id, dto, user);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.roomTypesService.remove(id, user);
   }
 
   @Put(':roomTypeId/inventory')

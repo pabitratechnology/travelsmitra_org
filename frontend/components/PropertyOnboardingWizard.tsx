@@ -14,10 +14,12 @@ import {
   Images,
   IndianRupee,
   MapPin,
+  Pencil,
   Plus,
   Save,
   ShieldCheck,
   Sparkles,
+  Trash2,
   UploadCloud,
 } from 'lucide-react';
 import { catalogService, dashboardService } from '@/services/catalog.service';
@@ -99,6 +101,7 @@ export function PropertyOnboardingWizard({
   const [nearbyText, setNearbyText] = useState('');
 
   // Step 4: Quick Room Category builder
+  const [editingRoomId, setEditingRoomId] = useState<string | null>(null);
   const [roomName, setRoomName] = useState('');
   const [roomCat, setRoomCat] = useState('DELUXE');
   const [roomBed, setRoomBed] = useState('1 King Bed');
@@ -271,7 +274,7 @@ export function PropertyOnboardingWizard({
     mutationFn: async () => {
       const id = hotelId || (await saveDraft(true, 4));
       if (!id) throw new Error('Save property basics first.');
-      return dashboardService.createRoomType({
+      const payload = {
         hotelId: id,
         name: roomName.trim(),
         category: roomCat,
@@ -281,15 +284,41 @@ export function PropertyOnboardingWizard({
         weekendPrice: Number(roomWeekend) || Number(roomWeekday) || 0,
         totalInventory: Number(roomUnits) || 5,
         sizeSqFt: Number(roomSize) || undefined,
-      });
+      };
+      return editingRoomId
+        ? dashboardService.updateRoomType(editingRoomId, payload)
+        : dashboardService.createRoomType(payload);
     },
     onSuccess: () => {
-      setMsg(`Room category "${roomName}" added.`);
+      setMsg(editingRoomId ? `Room category "${roomName}" updated.` : `Room category "${roomName}" added.`);
+      setEditingRoomId(null);
       setRoomName('');
       setRoomWeekday('');
       setRoomWeekend('');
       setRoomSize('');
       refetchManage();
+      qc.invalidateQueries({ queryKey: ['admin-hotels'] });
+      qc.invalidateQueries({ queryKey: ['partner-hotels'] });
+      qc.invalidateQueries({ queryKey: ['hotels'] });
+    },
+    onError: (e) => setErr((e as Error).message),
+  });
+
+  const deleteRoomMut = useMutation({
+    mutationFn: (id: string) => dashboardService.deleteRoomType(id),
+    onSuccess: (res, id) => {
+      setMsg(res?.message || 'Room category removed.');
+      if (editingRoomId === id) {
+        setEditingRoomId(null);
+        setRoomName('');
+        setRoomWeekday('');
+        setRoomWeekend('');
+        setRoomSize('');
+      }
+      refetchManage();
+      qc.invalidateQueries({ queryKey: ['admin-hotels'] });
+      qc.invalidateQueries({ queryKey: ['partner-hotels'] });
+      qc.invalidateQueries({ queryKey: ['hotels'] });
     },
     onError: (e) => setErr((e as Error).message),
   });
@@ -610,19 +639,64 @@ export function PropertyOnboardingWizard({
               <div className="flex gap-2">
                 <input type="number" value={roomUnits} onChange={(e) => setRoomUnits(e.target.value)} placeholder="Units" className="input-luxury h-10 text-xs bg-white w-20" />
                 <button type="button" onClick={() => addRoomMut.mutate()} disabled={!roomName.trim() || addRoomMut.isPending} className="btn-primary h-10 px-4 text-xs flex-1">
-                  <Plus className="h-3.5 w-3.5" /> Add Room
+                  <Plus className="h-3.5 w-3.5" /> {editingRoomId ? 'Save Room' : 'Add Room'}
                 </button>
+                {editingRoomId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingRoomId(null);
+                      setRoomName('');
+                      setRoomWeekday('');
+                      setRoomWeekend('');
+                      setRoomSize('');
+                    }}
+                    className="h-10 rounded-lg border border-[#E9EDF0] bg-white px-3 text-xs font-semibold text-muted"
+                  >
+                    Cancel
+                  </button>
+                )}
               </div>
             </div>
             {roomTypes.length > 0 && (
               <div className="space-y-2">
                 {roomTypes.map((rt) => (
-                  <div key={String(rt.id)} className="flex items-center justify-between rounded-lg border border-[#E9EDF0] p-3.5 text-xs">
+                  <div key={String(rt.id)} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-[#E9EDF0] p-3.5 text-xs">
                     <div>
                       <strong className="text-[#142C3E] text-sm">{String(rt.name)}</strong>
                       <p className="text-muted">{String(rt.category)} · {String(rt.bedConfiguration)} · {String(rt.totalInventory)} units</p>
                     </div>
-                    <strong className="font-serif text-lg text-[#087E83]">{formatInr(rt.weekdayPrice as number)}</strong>
+                    <div className="flex items-center gap-3">
+                      <strong className="font-serif text-lg text-[#087E83]">{formatInr(rt.weekdayPrice as number)}</strong>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingRoomId(String(rt.id));
+                          setRoomName(String(rt.name || ''));
+                          setRoomCat(String(rt.category || 'DELUXE'));
+                          setRoomBed(String(rt.bedConfiguration || '1 King Bed'));
+                          setRoomWeekday(String(rt.weekdayPrice ?? ''));
+                          setRoomWeekend(String(rt.weekendPrice ?? ''));
+                          setRoomUnits(String(rt.totalInventory ?? '5'));
+                          setRoomSize(rt.sizeSqFt ? String(rt.sizeSqFt) : '');
+                        }}
+                        className="inline-flex items-center gap-1 rounded-md border border-[#142C3E]/20 bg-ivory px-2.5 py-1 text-[11px] font-semibold text-[#142C3E] hover:bg-[#142C3E] hover:text-white"
+                      >
+                        <Pencil className="h-3 w-3" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deleteRoomMut.isPending}
+                        onClick={() => {
+                          if (window.confirm(`Remove room category "${String(rt.name)}"?`)) {
+                            deleteRoomMut.mutate(String(rt.id));
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-600 hover:text-white disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3 w-3" /> Remove
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

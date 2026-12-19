@@ -861,3 +861,66 @@ model SEOSetting {
   structuredData String?
   updatedAt      DateTime @updatedAt
 }
+
+model Quotation {
+  id                 String    @id @default(uuid())
+  quotationNumber    String    @unique
+  referenceCode      String    @default("DIRECT")
+  enquiryId          String?
+  bookingCode        String?
+  status             String    @default("DRAFT") // DRAFT | SENT | CONFIRMED | CANCELLED
+  packageTitle       String    @default("Luxury Hospitality & Stay Proposal")
+  clientName         String
+  clientEmail        String
+  clientPhone        String?
+  destination        String?
+  checkInDate        String?
+  checkOutDate       String?
+  guestsSummary      String?
+  specialNotes       String?
+  itemsJson          String    @default("[]")
+  itineraryJson      String    @default("[]")
+  subtotal           Float     @default(0)
+  discount           Float     @default(0)
+  serviceFee         Float     @default(0)
+  gstPercent         Float     @default(12)
+  gstAmount          Float     @default(0)
+  grandTotal         Float     @default(0)
+  advancePercent     Float     @default(30)
+  advanceAmount      Float     @default(0)
+  balanceAmount      Float     @default(0)
+  highlightsText     String?
+  inclusionsText     String?
+  exclusionsText     String?
+  checkInPolicy      String?
+  cancellationPolicy String?
+  termsAndConditions String?
+  paymentNotes       String?
+  bankDetails        String?
+  validUntil         String?
+  sentAt             DateTime?
+  confirmedAt        DateTime?
+  isDeleted          Boolean   @default(false)
+  deletedAt          DateTime?
+  createdByName      String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([status])
+  @@index([enquiryId])
+  @@index([createdAt])
+}
+
+model QuotationRatePreset {
+  id           String   @id @default(uuid())
+  hotelId      String?
+  hotelName    String
+  roomCategory String
+  mealPlan     String   @default("CP (Room + Breakfast)")
+  unitRate     Float
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([hotelName, roomCategory, mealPlan])
+  @@index([hotelName])
+}

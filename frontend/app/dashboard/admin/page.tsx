@@ -46,7 +46,7 @@ import { AdminCreateModal, type CreateEntityTab } from '@/components/AdminCreate
 import { AdminSupportDesk } from '@/components/AdminSupportDesk';
 import { HotelEventsManager } from '@/components/HotelEventsManager';
 import { PropertyOnboardingWizard } from '@/components/PropertyOnboardingWizard';
-import { AdminQuotationBuilder } from '@/components/AdminQuotationBuilder';
+import { AdminQuotationBuilder, type QuotationSource } from '@/components/AdminQuotationBuilder';
 
 type AdminTab =
   | 'overview'
@@ -112,7 +112,7 @@ export default function AdminDashboardPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [selectedEnquiry, setSelectedEnquiry] = useState<Record<string, unknown> | null>(null);
-  const [quotationEnquiry, setQuotationEnquiry] = useState<Record<string, unknown> | null>(null);
+  const [quotationSource, setQuotationSource] = useState<QuotationSource | null>(null);
   const [editingHotelId, setEditingHotelId] = useState<string | null>(null);
   const [selectedEventHotelId, setSelectedEventHotelId] = useState<string>('');
   const [editingUser, setEditingUser] = useState<Record<string, unknown> | null>(null);
@@ -682,12 +682,12 @@ export default function AdminDashboardPage() {
                           <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => {
-                                setQuotationEnquiry(enq);
+                                setQuotationSource({ kind: 'enquiry', record: enq });
                                 setActiveTab('quotations');
                               }}
                               className="inline-flex items-center gap-1 rounded-md bg-[#B85C32] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#9E4A25]"
                             >
-                              <FileText className="h-3.5 w-3.5" /> Quote
+                              <FileText className="h-3.5 w-3.5" /> Create Quotation
                             </button>
                             <button onClick={() => setSelectedEnquiry(enq)} className="inline-flex items-center gap-1 rounded-md bg-forest px-3 py-1.5 text-xs font-semibold text-white">
                               <Eye className="h-3.5 w-3.5 text-amber-300" /> View
@@ -705,9 +705,8 @@ export default function AdminDashboardPage() {
           {/* QUOTATION STUDIO */}
           {activeTab === 'quotations' && (
             <AdminQuotationBuilder
-              enquiries={leadEnquiries}
               hotels={hotels}
-              initialEnquiry={quotationEnquiry}
+              initialSource={quotationSource}
               onQuotationSent={() => qc.invalidateQueries({ queryKey: ['admin-enquiries'] })}
             />
           )}
@@ -1161,7 +1160,8 @@ export default function AdminDashboardPage() {
                         <th className="py-3 pr-4">Customer</th>
                         <th className="py-3 pr-4">Hotel</th>
                         <th className="py-3 pr-4">Total</th>
-                        <th className="py-3">Status</th>
+                        <th className="py-3 pr-4">Status</th>
+                        <th className="py-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-ivory-deep/70">
@@ -1174,7 +1174,18 @@ export default function AdminDashboardPage() {
                             <td className="py-3.5 pr-4">{cust?.user?.fullName || '-'}</td>
                             <td className="py-3.5 pr-4">{hotel?.name || '-'}</td>
                             <td className="py-3.5 pr-4 font-semibold">{formatInr(b.totalAmount as number)}</td>
-                            <td className="py-3.5"><span className="badge-gold">{String(b.status)}</span></td>
+                            <td className="py-3.5 pr-4"><span className="badge-gold">{String(b.status)}</span></td>
+                            <td className="py-3.5 text-right">
+                              <button
+                                onClick={() => {
+                                  setQuotationSource({ kind: 'booking', record: b });
+                                  setActiveTab('quotations');
+                                }}
+                                className="inline-flex items-center gap-1 rounded-md bg-[#B85C32] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#9E4A25]"
+                              >
+                                <FileText className="h-3.5 w-3.5" /> Create Quotation
+                              </button>
+                            </td>
                           </tr>
                         );
                       })}
@@ -1913,7 +1924,7 @@ export default function AdminDashboardPage() {
         onAddNote={handleAddNote}
         onConvertToQuotation={(enq) => {
           setSelectedEnquiry(null);
-          setQuotationEnquiry(enq);
+          setQuotationSource({ kind: 'enquiry', record: enq });
           setActiveTab('quotations');
         }}
       />

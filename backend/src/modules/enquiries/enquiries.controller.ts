@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { EnquiryType, LeadStatus, RoleName } from '../../common/constants/enums';
 import { Public } from '../../decorators/public.decorator';
@@ -113,6 +113,87 @@ export class EnquiriesController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.enquiriesService.addActivity(id, dto, user);
+  }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Get('quotations')
+  listQuotations() {
+    return this.enquiriesService.listQuotations();
+  }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Post('quotations')
+  saveQuotation(
+    @Body() body: Record<string, any>,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.enquiriesService.saveQuotation(body, user);
+  }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Post('quotations/:qid/send')
+  sendSavedQuotation(
+    @Param('qid') qid: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.enquiriesService.sendSavedQuotation(qid, user);
+  }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Post('quotations/:qid/confirm')
+  confirmQuotation(
+    @Param('qid') qid: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.enquiriesService.confirmQuotation(qid, user);
+  }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Patch('quotations/:qid/status')
+  updateQuotationStatus(
+    @Param('qid') qid: string,
+    @Body() body: { status: string },
+  ) {
+    return this.enquiriesService.updateQuotationStatus(qid, body.status);
+  }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Post('quotations/:qid/restore')
+  restoreQuotation(@Param('qid') qid: string) {
+    return this.enquiriesService.restoreQuotation(qid);
+  }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Delete('quotations/:qid/permanent')
+  permanentDeleteQuotation(@Param('qid') qid: string) {
+    return this.enquiriesService.permanentDeleteQuotation(qid);
+  }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Delete('quotations/:qid')
+  deleteQuotation(@Param('qid') qid: string) {
+    return this.enquiriesService.deleteQuotation(qid);
+  }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Post('quotation-presets')
+  saveQuotationPreset(@Body() body: Record<string, any>) {
+    return this.enquiriesService.saveQuotationPreset(body);
+  }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Delete('quotation-presets/:pid')
+  deleteQuotationPreset(@Param('pid') pid: string) {
+    return this.enquiriesService.deleteQuotationPreset(pid);
+  }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Post('send-quotation-direct')
+  sendQuotationDirect(
+    @Body() body: Record<string, any>,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.enquiriesService.sendQuotationDirect(body, user);
   }
 
   @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)

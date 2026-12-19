@@ -517,7 +517,7 @@ export class HotelsService {
         destination: { select: { name: true, state: true } },
         images: { orderBy: [{ isCover: 'desc' }, { displayOrder: 'asc' }, { createdAt: 'desc' }] },
         facilities: true,
-        roomTypes: { orderBy: { weekdayPrice: 'asc' } },
+        roomTypes: { where: { isActive: true }, orderBy: { weekdayPrice: 'asc' } },
         documents: { orderBy: { uploadedAt: 'desc' } },
         seo: true,
         eventConfig: true,
