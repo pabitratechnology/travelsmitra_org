@@ -1143,6 +1143,34 @@ export function HotelDetailClient({
               })}
             </div>
           </div>
+
+          {/* People Also Search For — High-Intent Internal SEO Links */}
+          <div className="bg-white border border-ivory-deep rounded-xl p-6 sm:p-8 space-y-4">
+            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-forest flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-gold-dark" />
+              People Also Search For in {hotel.city}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: `Best hotel in ${hotel.city}`, href: `/hotels?destination=${encodeURIComponent(hotel.city)}` },
+                { label: `Family hotels in ${hotel.city}`, href: `/hotels?destination=${encodeURIComponent(hotel.city)}` },
+                { label: `5 star hotels in ${hotel.city}`, href: `/hotels?destination=${encodeURIComponent(hotel.city)}&starRating=5` },
+                { label: `4 star hotels in ${hotel.city}`, href: `/hotels?destination=${encodeURIComponent(hotel.city)}&starRating=4` },
+                { label: `Hotels in ${hotel.city} with price`, href: `/hotels?destination=${encodeURIComponent(hotel.city)}` },
+                { label: `Wedding resorts in ${hotel.city}`, href: `/weddings` },
+                { label: `Banquet halls in ${hotel.city}`, href: `/banquets` },
+                { label: `All hotels in ${hotel.state}`, href: `/hotels?state=${encodeURIComponent(hotel.state)}` },
+              ].map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className="rounded-full border border-slate-200 bg-[#FBF9F5] px-3.5 py-1.5 text-xs font-semibold text-[#10253A] hover:border-[#087E83] hover:text-[#087E83] transition-colors"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Sticky Enquiry Sidebar */}

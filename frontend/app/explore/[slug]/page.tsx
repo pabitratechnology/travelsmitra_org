@@ -327,7 +327,7 @@ export default async function SeoExplorePage({ params }: { params: { slug: strin
         <div className="container-luxury space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 className="font-serif text-2xl font-bold text-forest flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-gold-dark" /> Explore Related Stays &amp; Guides
+              <ShieldCheck className="h-5 w-5 text-gold-dark" /> People Also Search For — Related Stays &amp; Guides
             </h2>
             <Link href="/sitemap-html" className="text-xs font-bold text-gold-dark hover:underline">
               Browse all {totalPages.toLocaleString('en-IN')}+ pages →
