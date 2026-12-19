@@ -6,6 +6,7 @@ import {
   ArrowDown,
   ArrowUp,
   CheckCircle2,
+  GripVertical,
   ImagePlus,
   Link2,
   Star,
@@ -41,11 +42,14 @@ export function HotelGalleryManager({
   const [displayOrder, setDisplayOrder] = useState(String(images.length + 1));
   const [isCover, setIsCover] = useState(images.length === 0);
 
-  // Live file preview state
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [imgDims, setImgDims] = useState<{ w: number; h: number } | null>(null);
+  // Multi-file upload queue state
+  const [selectedFiles, setSelectedFiles] = useState<Array<{ file: File; previewUrl: string }>>([]);
+  const [uploadProgress, setUploadProgress] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+
+  // Drag-to-reorder state
+  const [draggedImgId, setDraggedImgId] = useState<string | null>(null);
+  const [dragOverImgId, setDragOverImgId] = useState<string | null>(null);
 
   // URL upload state
   const [imgUrl, setImgUrl] = useState('');
@@ -56,9 +60,9 @@ export function HotelGalleryManager({
 
   useEffect(() => {
     return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      selectedFiles.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     };
-  }, [previewUrl]);
+  }, [selectedFiles]);
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['hotel-manage', hotelId] });
@@ -67,59 +71,94 @@ export function HotelGalleryManager({
     qc.invalidateQueries({ queryKey: ['hotels'] });
   };
 
-  const handleFilePick = (file?: File | null) => {
-    if (!file) return;
-    if (!/^image\/(jpeg|jpg|png|webp)$/.test(file.type)) {
-      onError('Please choose a JPG, PNG, or WEBP image file.');
-      return;
+  const handleFilesPick = (fileList?: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const valid: Array<{ file: File; previewUrl: string }> = [];
+    for (const file of Array.from(fileList)) {
+      if (!/^image\/(jpeg|jpg|png|webp)$/.test(file.type)) {
+        onError(`Skipped "${file.name}" — please choose JPG, PNG, or WEBP.`);
+        continue;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        onError(`Skipped "${file.name}" — file size must be under 8 MB.`);
+        continue;
+      }
+      valid.push({ file, previewUrl: URL.createObjectURL(file) });
     }
-    if (file.size > 8 * 1024 * 1024) {
-      onError('File size must be under 8 MB.');
-      return;
+    if (valid.length > 0) {
+      setSelectedFiles((prev) => [...prev, ...valid]);
     }
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    const url = URL.createObjectURL(file);
-    setSelectedFile(file);
-    setPreviewUrl(url);
-    setImgDims(null);
-
-    const probe = new window.Image();
-    probe.onload = () => setImgDims({ w: probe.naturalWidth, h: probe.naturalHeight });
-    probe.src = url;
   };
 
   const handleUploadConfirm = async () => {
-    if (!selectedFile) return;
+    if (selectedFiles.length === 0) return;
     setUploading(true);
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
       const token =
         typeof window !== 'undefined' ? window.localStorage.getItem('tm_access_token') : null;
-      const fd = new FormData();
-      fd.append('file', selectedFile);
-      fd.append('altText', customLabel.trim() || selectedType.alt);
-      fd.append('isCover', isCover ? 'true' : 'false');
-      fd.append('displayOrder', String(Number(displayOrder) || 0));
+      const baseOrder = Number(displayOrder) || images.length + 1;
 
-      const res = await fetch(`${apiUrl}/hotels/${hotelId}/images/upload`, {
-        method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: fd,
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json?.message || 'Upload failed.');
+      for (let i = 0; i < selectedFiles.length; i++) {
+        setUploadProgress(`Uploading ${i + 1} of ${selectedFiles.length}...`);
+        const item = selectedFiles[i];
+        const fd = new FormData();
+        fd.append('file', item.file);
+        fd.append('altText', customLabel.trim() || selectedType.alt);
+        fd.append('isCover', isCover && i === 0 ? 'true' : 'false');
+        fd.append('displayOrder', String(baseOrder + i));
 
-      onFeedback(`Uploaded "${customLabel.trim() || selectedType.alt}" successfully.`);
-      setSelectedFile(null);
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      setPreviewUrl(null);
-      setImgDims(null);
+        const res = await fetch(`${apiUrl}/hotels/${hotelId}/images/upload`, {
+          method: 'POST',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          body: fd,
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json?.message || `Upload failed on photo ${i + 1}.`);
+      }
+
+      onFeedback(`Uploaded ${selectedFiles.length} photo(s) successfully.`);
+      selectedFiles.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+      setSelectedFiles([]);
       setIsCover(false);
       refresh();
     } catch (err) {
       onError((err as Error).message);
     } finally {
       setUploading(false);
+      setUploadProgress(null);
+    }
+  };
+
+  const handleDragReorder = async (targetImgId: string) => {
+    if (!draggedImgId || draggedImgId === targetImgId) {
+      setDraggedImgId(null);
+      setDragOverImgId(null);
+      return;
+    }
+    const fromIdx = images.findIndex((i) => String(i.id) === draggedImgId);
+    const toIdx = images.findIndex((i) => String(i.id) === targetImgId);
+    if (fromIdx === -1 || toIdx === -1) return;
+
+    const reordered = [...images];
+    const [moved] = reordered.splice(fromIdx, 1);
+    reordered.splice(toIdx, 0, moved);
+
+    setDraggedImgId(null);
+    setDragOverImgId(null);
+
+    try {
+      await Promise.all(
+        reordered.map((img, idx) =>
+          dashboardService.updateHotelImage(hotelId, String(img.id), {
+            displayOrder: idx + 1,
+          }),
+        ),
+      );
+      onFeedback('Gallery photo order updated.');
+      refresh();
+    } catch (err) {
+      onError((err as Error).message || 'Failed to reorder photos.');
     }
   };
 
@@ -239,20 +278,29 @@ export function HotelGalleryManager({
           </div>
         </div>
 
-        {/* Drag-and-Drop / Click Zone with Live Aspect Preview */}
-        {previewUrl && selectedFile ? (
+        {/* Multi-Photo Drag-and-Drop / Click Zone */}
+        {selectedFiles.length > 0 && (
           <div className="space-y-3">
-            <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-forest border border-ivory-deep">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={previewUrl} alt="Preview" className="h-full w-full object-cover" />
-              <span className="absolute top-2.5 left-2.5 rounded-md bg-black/70 px-2.5 py-1 text-[10px] font-bold text-white">
-                Preview ({selectedType.label})
-              </span>
-              {imgDims && (
-                <span className="absolute bottom-2.5 right-2.5 rounded-md bg-black/70 px-2.5 py-1 text-[10px] font-mono font-bold text-amber-300">
-                  {imgDims.w} × {imgDims.h} px · {(selectedFile.size / 1024).toFixed(0)} KB
-                </span>
-              )}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {selectedFiles.map((item, idx) => (
+                <div key={item.previewUrl} className="relative aspect-[16/10] rounded-xl overflow-hidden bg-forest border border-ivory-deep">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={item.previewUrl} alt={item.file.name} className="h-full w-full object-cover" />
+                  <span className="absolute top-1.5 left-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    #{idx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      URL.revokeObjectURL(item.previewUrl);
+                      setSelectedFiles((prev) => prev.filter((_, i) => i !== idx));
+                    }}
+                    className="absolute top-1.5 right-1.5 rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <button
@@ -262,46 +310,48 @@ export function HotelGalleryManager({
                 className="btn-gold h-10 px-6 text-xs uppercase tracking-wider"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                {uploading ? 'Uploading...' : 'Upload & Save Photo'}
+                {uploading ? (uploadProgress || 'Uploading...') : `Upload All ${selectedFiles.length} Photo(s)`}
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedFile(null);
-                  if (previewUrl) URL.revokeObjectURL(previewUrl);
-                  setPreviewUrl(null);
-                  setImgDims(null);
+                  selectedFiles.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+                  setSelectedFiles([]);
                 }}
                 className="btn-outline h-10 px-4 text-xs"
               >
-                Cancel
+                Clear All
               </button>
             </div>
           </div>
-        ) : (
-          <label
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              handleFilePick(e.dataTransfer.files?.[0]);
-            }}
-            className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gold/50 bg-[#FAF8F4] px-4 py-8 text-center cursor-pointer hover:border-gold hover:bg-ivory transition-colors"
-          >
-            <UploadCloud className="h-8 w-8 text-gold-dark mb-2" />
-            <p className="text-sm font-bold text-forest">
-              Drag &amp; drop photo here, or click to browse
-            </p>
-            <p className="text-[11px] text-muted mt-1">
-              JPG, PNG, or WEBP · Max 8 MB · Auto-cropped cleanly into 16:10 cards &amp; 16:9 hero banners
-            </p>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => handleFilePick(e.target.files?.[0])}
-              className="hidden"
-            />
-          </label>
         )}
+
+        <label
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            handleFilesPick(e.dataTransfer.files);
+          }}
+          className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gold/50 bg-[#FAF8F4] px-4 py-6 text-center cursor-pointer hover:border-gold hover:bg-ivory transition-colors"
+        >
+          <UploadCloud className="h-7 w-7 text-gold-dark mb-1.5" />
+          <p className="text-sm font-bold text-forest">
+            Drag &amp; drop multiple photos here, or click to select many at once
+          </p>
+          <p className="text-[11px] text-muted mt-1">
+            Select 1 or 10+ JPG, PNG, or WEBP photos at once · Max 8 MB each
+          </p>
+          <input
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => {
+              handleFilesPick(e.target.files);
+              e.target.value = '';
+            }}
+            className="hidden"
+          />
+        </label>
       </div>
 
       {/* 2. Uniform Sized & Positionable Gallery Grid */}
@@ -326,9 +376,26 @@ export function HotelGalleryManager({
               return (
                 <div
                   key={id}
+                  draggable
+                  onDragStart={() => setDraggedImgId(id)}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    if (dragOverImgId !== id) setDragOverImgId(id);
+                  }}
+                  onDragLeave={() => setDragOverImgId(null)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    handleDragReorder(id);
+                  }}
+                  onDragEnd={() => {
+                    setDraggedImgId(null);
+                    setDragOverImgId(null);
+                  }}
                   className={cn(
-                    'rounded-xl overflow-hidden bg-white border shadow-sm',
+                    'rounded-xl overflow-hidden bg-white border shadow-sm cursor-grab active:cursor-grabbing transition-all',
                     cover ? 'border-gold ring-1 ring-gold/40' : 'border-ivory-deep',
+                    dragOverImgId === id && 'ring-2 ring-[#087E83] scale-[1.01]',
+                    draggedImgId === id && 'opacity-50',
                   )}
                 >
                   <div className="relative aspect-[16/10] w-full bg-forest overflow-hidden">
@@ -336,7 +403,7 @@ export function HotelGalleryManager({
                     <img
                       src={String(img.url)}
                       alt={String(img.altText || 'Photo')}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover pointer-events-none"
                     />
                     <span
                       className={cn(
@@ -345,6 +412,9 @@ export function HotelGalleryManager({
                       )}
                     >
                       {cover ? '★ Cover' : `#${idx + 1}`}
+                    </span>
+                    <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-white">
+                      <GripVertical className="h-3 w-3" /> Drag
                     </span>
                     <span className="absolute bottom-2 left-2 rounded-md bg-black/65 px-2 py-0.5 text-[10px] font-medium text-white truncate max-w-[85%]">
                       {String(img.altText || 'Property Photo')}

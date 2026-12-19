@@ -59,6 +59,7 @@ export function HotelGallerySection({
 }) {
   const [activeAngle, setActiveAngle] = useState<AngleCategory>('ALL');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   const allPhotos: GalleryItem[] = useMemo(() => {
     const uploaded: GalleryItem[] = (images || []).map((img, idx) => {
@@ -188,7 +189,7 @@ export function HotelGallerySection({
             <img
               src={photo.url}
               alt={photo.alt}
-              loading="lazy"
+              loading={idx === 0 ? 'eager' : 'lazy'}
               decoding="async"
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
@@ -256,7 +257,23 @@ export function HotelGallerySection({
               src={filtered[lightboxIdx].url}
               alt={filtered[lightboxIdx].alt}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[74vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
+              onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
+              onTouchEnd={(e) => {
+                if (touchStartX === null) return;
+                const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+                const diff = touchStartX - endX;
+                if (Math.abs(diff) > 40) {
+                  setLightboxIdx((prev) =>
+                    prev === null
+                      ? null
+                      : diff > 0
+                      ? (prev + 1) % filtered.length
+                      : (prev - 1 + filtered.length) % filtered.length,
+                  );
+                }
+                setTouchStartX(null);
+              }}
+              className="max-h-[74vh] max-w-[90vw] rounded-xl object-contain shadow-2xl select-none"
             />
           </div>
 
