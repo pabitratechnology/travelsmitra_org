@@ -3,52 +3,183 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Building2, Home, MessageSquare, Sparkles, User } from 'lucide-react';
+import {
+  Building2,
+  CalendarCheck,
+  CalendarHeart,
+  Globe,
+  Home,
+  Inbox,
+  LayoutDashboard,
+  MessageSquare,
+  ShieldCheck,
+  Sparkles,
+  User,
+  Users,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+type RoleGroup = 'GUEST' | 'CUSTOMER' | 'PARTNER' | 'ADMIN';
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  match: (p: string, search: string) => boolean;
+};
+
 export function MobileBottomNav() {
-  const pathname = usePathname();
-  const [accountHref, setAccountHref] = useState('/login');
+  const pathname = usePathname() || '/';
+  const [roleGroup, setRoleGroup] = useState<RoleGroup>('GUEST');
+  const [queryStr, setQueryStr] = useState('');
 
   useEffect(() => {
+    setQueryStr(typeof window !== 'undefined' ? window.location.search : '');
     try {
+      const token = window.localStorage.getItem('tm_access_token');
       const raw = window.localStorage.getItem('tm_user');
-      if (!raw) {
-        setAccountHref('/login');
+      if (!raw || !token) {
+        setRoleGroup('GUEST');
         return;
       }
       const user = JSON.parse(raw) as { role?: string };
-      if (
-        user?.role === 'SUPER_ADMIN' ||
-        user?.role === 'ADMIN' ||
-        user?.role === 'OPERATIONS_MANAGER' ||
-        user?.role === 'SALES_EXECUTIVE'
-      ) {
-        setAccountHref('/dashboard/admin');
-      } else if (user?.role === 'HOTEL_PARTNER') {
-        setAccountHref('/dashboard/partner');
+      const r = (user?.role || '').toUpperCase();
+      if (r === 'SUPER_ADMIN' || r === 'ADMIN' || r === 'OPERATIONS_MANAGER' || r === 'SALES_EXECUTIVE') {
+        setRoleGroup('ADMIN');
+      } else if (r === 'HOTEL_PARTNER') {
+        setRoleGroup('PARTNER');
       } else {
-        setAccountHref('/dashboard');
+        setRoleGroup('CUSTOMER');
       }
     } catch {
-      setAccountHref('/login');
+      setRoleGroup('GUEST');
     }
   }, [pathname]);
 
-  if (pathname?.startsWith('/dashboard/partner')) return null;
+  const isInAdminPanel = pathname.startsWith('/dashboard/admin');
+  const isInPartnerPanel = pathname.startsWith('/dashboard/partner');
 
-  const ITEMS = [
-    { href: '/', label: 'Home', icon: Home, match: (p: string) => p === '/' },
-    { href: '/hotels', label: 'Hotels', icon: Building2, match: (p: string) => p.startsWith('/hotels') },
-    { href: '/weddings', label: 'Weddings', icon: Sparkles, match: (p: string) => p.startsWith('/weddings') },
-    { href: '/contact', label: 'Enquire', icon: MessageSquare, match: (p: string) => p.startsWith('/contact') },
-    {
-      href: accountHref,
-      label: 'Account',
-      icon: User,
-      match: (p: string) => p.startsWith('/dashboard') || p.startsWith('/login') || p.startsWith('/signup'),
-    },
-  ];
+  let ITEMS: NavItem[];
+
+  if (isInAdminPanel && roleGroup === 'ADMIN') {
+    ITEMS = [
+      {
+        href: '/dashboard/admin',
+        label: 'Overview',
+        icon: LayoutDashboard,
+        match: (p, s) => p === '/dashboard/admin' && !s.includes('tab='),
+      },
+      {
+        href: '/dashboard/admin?tab=hotels',
+        label: 'Hotels',
+        icon: Building2,
+        match: (p, s) => p === '/dashboard/admin' && s.includes('tab=hotels'),
+      },
+      {
+        href: '/dashboard/admin?tab=bookings',
+        label: 'Bookings',
+        icon: Inbox,
+        match: (p, s) => p === '/dashboard/admin' && s.includes('tab=bookings'),
+      },
+      {
+        href: '/dashboard/admin?tab=users',
+        label: 'Users',
+        icon: Users,
+        match: (p, s) => p === '/dashboard/admin' && s.includes('tab=users'),
+      },
+      {
+        href: '/',
+        label: 'Website',
+        icon: Globe,
+        match: (p) => p === '/',
+      },
+    ];
+  } else if (isInPartnerPanel && roleGroup === 'PARTNER') {
+    ITEMS = [
+      {
+        href: '/dashboard/partner',
+        label: 'Overview',
+        icon: LayoutDashboard,
+        match: (p, s) => p === '/dashboard/partner' && !s.includes('tab='),
+      },
+      {
+        href: '/dashboard/partner?tab=properties',
+        label: 'Properties',
+        icon: Building2,
+        match: (p, s) => p === '/dashboard/partner' && s.includes('tab=properties'),
+      },
+      {
+        href: '/dashboard/partner?tab=events',
+        label: 'Events',
+        icon: CalendarHeart,
+        match: (p, s) => p === '/dashboard/partner' && s.includes('tab=events'),
+      },
+      {
+        href: '/dashboard/partner?tab=enquiries',
+        label: 'Enquiries',
+        icon: Inbox,
+        match: (p, s) => p === '/dashboard/partner' && s.includes('tab=enquiries'),
+      },
+      {
+        href: '/dashboard/partner?tab=profile',
+        label: 'Profile',
+        icon: User,
+        match: (p, s) => p === '/dashboard/partner' && s.includes('tab=profile'),
+      },
+    ];
+  } else if (roleGroup === 'ADMIN') {
+    ITEMS = [
+      { href: '/', label: 'Home', icon: Home, match: (p) => p === '/' },
+      { href: '/hotels', label: 'Hotels', icon: Building2, match: (p) => p.startsWith('/hotels') },
+      { href: '/weddings', label: 'Weddings', icon: Sparkles, match: (p) => p.startsWith('/weddings') },
+      { href: '/contact', label: 'Enquire', icon: MessageSquare, match: (p) => p.startsWith('/contact') },
+      {
+        href: '/dashboard/admin',
+        label: 'Admin',
+        icon: ShieldCheck,
+        match: (p) => p.startsWith('/dashboard'),
+      },
+    ];
+  } else if (roleGroup === 'PARTNER') {
+    ITEMS = [
+      { href: '/', label: 'Home', icon: Home, match: (p) => p === '/' },
+      { href: '/hotels', label: 'Hotels', icon: Building2, match: (p) => p.startsWith('/hotels') },
+      { href: '/weddings', label: 'Weddings', icon: Sparkles, match: (p) => p.startsWith('/weddings') },
+      { href: '/dashboard/support', label: 'Support', icon: MessageSquare, match: (p) => p.startsWith('/dashboard/support') },
+      {
+        href: '/dashboard/partner',
+        label: 'Partner',
+        icon: LayoutDashboard,
+        match: (p) => p.startsWith('/dashboard/partner'),
+      },
+    ];
+  } else if (roleGroup === 'CUSTOMER') {
+    ITEMS = [
+      { href: '/', label: 'Home', icon: Home, match: (p) => p === '/' },
+      { href: '/hotels', label: 'Hotels', icon: Building2, match: (p) => p.startsWith('/hotels') },
+      { href: '/weddings', label: 'Weddings', icon: Sparkles, match: (p) => p.startsWith('/weddings') },
+      { href: '/dashboard/bookings', label: 'Bookings', icon: CalendarCheck, match: (p) => p.startsWith('/dashboard/bookings') },
+      {
+        href: '/dashboard',
+        label: 'Profile',
+        icon: User,
+        match: (p) => p.startsWith('/dashboard') && !p.startsWith('/dashboard/bookings'),
+      },
+    ];
+  } else {
+    ITEMS = [
+      { href: '/', label: 'Home', icon: Home, match: (p) => p === '/' },
+      { href: '/hotels', label: 'Hotels', icon: Building2, match: (p) => p.startsWith('/hotels') },
+      { href: '/weddings', label: 'Weddings', icon: Sparkles, match: (p) => p.startsWith('/weddings') },
+      { href: '/contact', label: 'Enquire', icon: MessageSquare, match: (p) => p.startsWith('/contact') },
+      {
+        href: '/login',
+        label: 'Sign In',
+        icon: User,
+        match: (p) => p.startsWith('/login') || p.startsWith('/signup'),
+      },
+    ];
+  }
 
   return (
     <nav
@@ -58,7 +189,7 @@ export function MobileBottomNav() {
       <div className="grid grid-cols-5 h-16">
         {ITEMS.map((item) => {
           const Icon = item.icon;
-          const active = item.match(pathname || '/');
+          const active = item.match(pathname, queryStr);
           return (
             <Link
               key={item.label}

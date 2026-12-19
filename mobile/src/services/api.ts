@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 export const TOKEN_KEY = 'tm_mobile_access_token';
+export const REFRESH_KEY = 'tm_mobile_refresh_token';
 export const USER_KEY = 'tm_mobile_user';
 
 declare const process: { env?: Record<string, string | undefined> };
@@ -14,24 +15,59 @@ export const API_BASE_URL =
     ? 'http://10.0.2.2:4000/api/v1'
     : 'http://localhost:4000/api/v1');
 
+async function tryRefreshMobileToken(): Promise<string | null> {
+  try {
+    const refreshToken = await AsyncStorage.getItem(REFRESH_KEY);
+    if (!refreshToken) return null;
+    const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data?.accessToken && data?.refreshToken) {
+      await AsyncStorage.setItem(TOKEN_KEY, data.accessToken);
+      await AsyncStorage.setItem(REFRESH_KEY, data.refreshToken);
+      if (data.user) await AsyncStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      return data.accessToken;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export async function apiFetch<T = any>(
   path: string,
   options: RequestInit & { auth?: boolean } = {},
 ): Promise<T> {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...((options.headers as Record<string, string>) || {}),
+  const buildHeaders = async (bearerOverride?: string | null): Promise<Record<string, string>> => {
+    const h: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...((options.headers as Record<string, string>) || {}),
+    };
+    if (options.auth) {
+      const token = bearerOverride ?? (await AsyncStorage.getItem(TOKEN_KEY));
+      if (token) h.Authorization = `Bearer ${token}`;
+    }
+    return h;
   };
 
-  if (options.auth) {
-    const token = await AsyncStorage.getItem(TOKEN_KEY);
-    if (token) headers.Authorization = `Bearer ${token}`;
-  }
-
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  let res = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
-    headers,
+    headers: await buildHeaders(),
   });
+
+  if (res.status === 401 && options.auth) {
+    const fresh = await tryRefreshMobileToken();
+    if (fresh) {
+      res = await fetch(`${API_BASE_URL}${path}`, {
+        ...options,
+        headers: await buildHeaders(fresh),
+      });
+    }
+  }
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { mobileApi, TOKEN_KEY, USER_KEY } from '../services/api';
+import { mobileApi, REFRESH_KEY, TOKEN_KEY, USER_KEY } from '../services/api';
 
 export type MobileUser = {
   id: string;
@@ -50,16 +50,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signIn = async (email: string, password: string) => {
     const res = await mobileApi.login(email.trim().toLowerCase(), password);
     const token = res?.accessToken || res?.data?.accessToken;
+    const refresh = res?.refreshToken || res?.data?.refreshToken;
     const u = res?.user || res?.data?.user;
     if (!token || !u) throw new Error('Invalid login response from server.');
     await AsyncStorage.setItem(TOKEN_KEY, token);
+    if (refresh) await AsyncStorage.setItem(REFRESH_KEY, refresh);
     await AsyncStorage.setItem(USER_KEY, JSON.stringify(u));
     setUser(u);
     return u as MobileUser;
   };
 
   const signOut = async () => {
-    await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
+    await AsyncStorage.multiRemove([TOKEN_KEY, REFRESH_KEY, USER_KEY]);
     setUser(null);
   };
 

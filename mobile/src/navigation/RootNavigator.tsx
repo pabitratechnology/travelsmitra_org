@@ -24,11 +24,18 @@ const Tab = createBottomTabNavigator();
 
 function MainTabs() {
   const { user } = useAuth();
+  const role = (user?.role || '').toUpperCase();
+  const isAdmin =
+    role === 'SUPER_ADMIN' || role === 'ADMIN' || role === 'OPERATIONS_MANAGER' || role === 'SALES_EXECUTIVE';
+  const isPartner = role === 'HOTEL_PARTNER' || role === 'BUSINESS_OWNER';
+
   const tabSubtitles: Record<string, string> = {
     Home: 'Odisha & India · Verified Stays',
     Hotels: '290+ Curated Properties',
     Weddings: 'Mandaps, Lawns & MICE Venues',
     Support: '24×7 Hospitality Concierge',
+    AdminTab: 'Super Admin Command Center',
+    PartnerTab: 'Business Owner Portal',
     Account: user ? 'Profile, Bookings & Rewards' : 'Sign In or Create Account',
   };
 
@@ -68,6 +75,8 @@ function MainTabs() {
             Hotels: focused ? 'business' : 'business-outline',
             Weddings: focused ? 'sparkles' : 'sparkles-outline',
             Support: focused ? 'chatbubbles' : 'chatbubbles-outline',
+            AdminTab: focused ? 'shield-checkmark' : 'shield-checkmark-outline',
+            PartnerTab: focused ? 'briefcase' : 'briefcase-outline',
             Account: focused ? 'person-circle' : 'person-circle-outline',
           };
           return (
@@ -89,11 +98,17 @@ function MainTabs() {
       <Tab.Screen name="Home" component={HomeScreen} options={{ headerShown: false, title: 'Home' }} />
       <Tab.Screen name="Hotels" component={HotelsScreen} options={{ title: 'Hotels' }} />
       <Tab.Screen name="Weddings" component={WeddingsScreen} options={{ title: 'Weddings' }} />
-      <Tab.Screen name="Support" component={SupportScreen} options={{ title: 'Support' }} />
+      {isAdmin ? (
+        <Tab.Screen name="AdminTab" component={AdminDashboardScreen} options={{ title: 'Admin' }} />
+      ) : isPartner ? (
+        <Tab.Screen name="PartnerTab" component={PartnerDashboardScreen} options={{ title: 'Partner' }} />
+      ) : (
+        <Tab.Screen name="Support" component={SupportScreen} options={{ title: 'Support' }} />
+      )}
       <Tab.Screen
         name="Account"
         component={AccountScreen}
-        options={{ title: user ? 'Profile' : 'Account' }}
+        options={{ title: user ? 'Profile' : 'Sign In' }}
       />
     </Tab.Navigator>
   );

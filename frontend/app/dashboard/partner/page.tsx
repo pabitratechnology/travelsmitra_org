@@ -45,6 +45,21 @@ export default function PartnerDashboardPage() {
   const [selectedEventHotelId, setSelectedEventHotelId] = useState<string>('');
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncTab = () => {
+      const t = new URLSearchParams(window.location.search).get('tab') as PartnerTab | null;
+      if (t && ['overview', 'properties', 'events', 'enquiries', 'add', 'profile', 'support'].includes(t)) {
+        setActiveTab(t);
+      } else {
+        setActiveTab('overview');
+      }
+    };
+    syncTab();
+    window.addEventListener('popstate', syncTab);
+    return () => window.removeEventListener('popstate', syncTab);
+  }, []);
+
+  useEffect(() => {
     const validTabs: PartnerTab[] = ['overview', 'properties', 'events', 'enquiries', 'add', 'profile', 'support'];
     const tabParam = new URLSearchParams(window.location.search).get('tab') as PartnerTab | null;
     if (tabParam && validTabs.includes(tabParam)) {
