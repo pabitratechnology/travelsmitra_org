@@ -114,4 +114,14 @@ export class EnquiriesController {
   ) {
     return this.enquiriesService.addActivity(id, dto, user);
   }
+
+  @Roles(RoleName.ADMIN, RoleName.SUPER_ADMIN, RoleName.OPERATIONS_MANAGER, RoleName.SALES_EXECUTIVE)
+  @Post(':id/send-quotation')
+  sendQuotation(
+    @Param('id') id: string,
+    @Body() body: Record<string, any>,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.enquiriesService.sendQuotation(id, body, user);
+  }
 }

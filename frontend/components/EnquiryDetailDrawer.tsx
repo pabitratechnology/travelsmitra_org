@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Calendar,
   CheckCircle2,
+  FileText,
   Mail,
   MapPin,
   MessageSquare,
@@ -22,6 +23,7 @@ interface EnquiryDetailDrawerProps {
   isAdmin?: boolean;
   onStatusChange?: (id: string, leadStatus: string) => void;
   onAddNote?: (id: string, summary: string) => Promise<void> | void;
+  onConvertToQuotation?: (enquiry: Record<string, unknown>) => void;
 }
 
 export function EnquiryDetailDrawer({
@@ -30,6 +32,7 @@ export function EnquiryDetailDrawer({
   isAdmin = false,
   onStatusChange,
   onAddNote,
+  onConvertToQuotation,
 }: EnquiryDetailDrawerProps) {
   const [note, setNote] = useState('');
   const [savingNote, setSavingNote] = useState(false);
@@ -277,6 +280,16 @@ export function EnquiryDetailDrawer({
               {/* Admin Activity Timeline + Note Composer */}
               {isAdmin && (
                 <div className="bg-white border border-ivory-deep rounded-xl p-5 space-y-4">
+                  {onConvertToQuotation && (
+                    <button
+                      type="button"
+                      onClick={() => onConvertToQuotation(enquiry)}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#B85C32] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#9E4A25]"
+                    >
+                      <FileText className="h-4 w-4" />
+                      Create / Convert to 2-Page Quotation →
+                    </button>
+                  )}
                   <h3 className="text-xs font-bold uppercase tracking-widest text-gold-dark">
                     CRM Activity Timeline
                   </h3>

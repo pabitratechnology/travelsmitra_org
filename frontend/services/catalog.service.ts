@@ -435,4 +435,10 @@ export const dashboardService = {
       method: 'DELETE',
       auth: true,
     }),
+  sendEnquiryQuotation: (enquiryId: string, payload: Record<string, unknown>) =>
+    apiFetch<ApiResponse<Record<string, unknown>>>(`/enquiries/${enquiryId}/send-quotation`, {
+      method: 'POST',
+      auth: true,
+      body: JSON.stringify(payload),
+    }),
 };
