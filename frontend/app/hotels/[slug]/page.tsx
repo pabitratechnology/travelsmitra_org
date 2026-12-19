@@ -223,68 +223,110 @@ export default function HotelDetailPage() {
     document.getElementById('enquiry-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const reviewList =
+    ((hotel as unknown as { reviews?: Array<{ id: string; authorName: string; rating: number; title?: string | null; comment: string }> }).reviews) || [];
+  const avgRating =
+    reviewList.length > 0
+      ? (reviewList.reduce((acc, r) => acc + Number(r.rating || 0), 0) / reviewList.length).toFixed(1)
+      : null;
+
   return (
-    <div className="bg-ivory">
+    <div className="bg-[#F4F6F9] min-h-screen">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Header banner with photo */}
-      <section className="relative bg-forest-dark text-white py-14 lg:py-20 overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={galleryImages[0]?.url || getFallbackHotelImage(hotel.city, hotel.category)}
-          alt={hotel.name}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-dark/95 via-forest-dark/75 to-forest-dark/65" />
-        <div className="container-luxury relative">
-          <Link
-            href="/hotels"
-            className="inline-flex items-center gap-1.5 rounded-full bg-forest-dark/80 border border-white/25 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-white hover:border-gold hover:text-gold-light transition-colors mb-6"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to All Properties
-          </Link>
+      {/* Booking.com-Style Breadcrumb & Property Title Header */}
+      <section className="bg-white border-b border-ivory-deep pt-5 pb-6">
+        <div className="container-luxury space-y-4">
+          {/* Breadcrumbs */}
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+            <Link href="/" className="hover:text-forest font-medium">Home</Link>
+            <span>›</span>
+            <Link href="/hotels" className="hover:text-forest font-medium">Hotels</Link>
+            <span>›</span>
+            <Link href={`/hotels?state=${encodeURIComponent(hotel.state)}`} className="hover:text-forest font-medium">
+              {hotel.state}
+            </Link>
+            <span>›</span>
+            <Link href={`/hotels?destination=${encodeURIComponent(hotel.city)}`} className="hover:text-forest font-medium">
+              {hotel.city}
+            </Link>
+            <span>›</span>
+            <span className="text-forest font-semibold truncate max-w-[220px] sm:max-w-none">{hotel.name}</span>
+          </nav>
 
-          <div className="flex flex-wrap items-center gap-2.5 mb-3">
-            <span className="bg-gold text-white text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-md shadow-sm">
-              {CATEGORY_LABELS[hotel.category] || hotel.category}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-forest-dark/80 border border-white/20 px-3 py-1 text-xs font-semibold text-white">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {hotel.starRating} Star Property
-            </span>
-            {hotel.hasWeddingFacilities && (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-forest-dark/80 border border-gold/60 px-3 py-1 text-xs font-semibold text-white">
-                <Sparkles className="h-3.5 w-3.5 text-amber-300" /> Wedding &amp; Celebration Ready
-              </span>
-            )}
-            {hotel.hasBanquetFacilities && (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-forest-dark/80 border border-white/20 px-3 py-1 text-xs font-semibold text-white">
-                <PartyPopper className="h-3.5 w-3.5 text-amber-300" /> Banquet Facilities
-              </span>
-            )}
-          </div>
+          {/* Title + Score + Reserve CTA Row */}
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded bg-[#10253A] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#C6A15B]">
+                  {CATEGORY_LABELS[hotel.category] || hotel.category}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded bg-amber-50 border border-amber-200 px-2 py-0.5 text-xs font-bold text-amber-800">
+                  {Array.from({ length: Math.min(5, Math.max(1, Number(hotel.starRating || 4))) }).map((_, idx) => (
+                    <Star key={idx} className="h-3 w-3 fill-amber-400 text-amber-500" />
+                  ))}
+                  <span className="ml-1">{hotel.starRating}★</span>
+                </span>
+                {hotel.hasWeddingFacilities && (
+                  <span className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                    <Sparkles className="h-3 w-3" /> Wedding &amp; Celebration Ready
+                  </span>
+                )}
+                {hotel.hasBanquetFacilities && (
+                  <span className="inline-flex items-center gap-1 rounded bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[11px] font-bold text-sky-800">
+                    <PartyPopper className="h-3 w-3" /> Banquet Halls
+                  </span>
+                )}
+              </div>
 
-          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-white">{hotel.name}</h1>
-          {hotel.tagline && (
-            <p className="mt-2 text-sm sm:text-base text-amber-200 font-medium max-w-2xl">
-              {hotel.tagline}
-            </p>
-          )}
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-sm font-medium text-white">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 text-amber-300 shrink-0" />
-              {hotel.address}, {hotel.city}, {hotel.state}
-            </span>
-            <a
-              href={mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:underline"
-            >
-              View on Map <ExternalLink className="h-3 w-3" />
-            </a>
+              <h1 className="font-serif text-2xl sm:text-4xl font-bold text-[#10253A] tracking-tight">
+                {hotel.name}
+              </h1>
+              {hotel.tagline && (
+                <p className="text-sm text-[#475467] font-medium max-w-2xl">{hotel.tagline}</p>
+              )}
+              <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[#344054]">
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <MapPin className="h-4 w-4 text-[#087E83] shrink-0" />
+                  {hotel.address}, {hotel.city}, {hotel.state}
+                </span>
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-bold text-[#087E83] hover:underline"
+                >
+                  Excellent location – show map <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-[#FBF9F5] px-3.5 py-2">
+                <div className="text-right">
+                  <p className="text-xs font-bold text-[#10253A]">
+                    {avgRating ? (Number(avgRating) >= 4.5 ? 'Wonderful' : 'Very Good') : 'Verified Stay'}
+                  </p>
+                  <p className="text-[11px] text-[#667085]">
+                    {reviewList.length > 0 ? `${reviewList.length} guest reviews` : 'Concierge verified'}
+                  </p>
+                </div>
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#10253A] text-sm font-extrabold text-white">
+                  {avgRating || `${hotel.starRating}★`}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={scrollToEnquiry}
+                className="rounded-xl bg-[#006CE4] px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-[#0057B8]"
+              >
+                Reserve / Request Quote
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -293,30 +335,28 @@ export default function HotelDetailPage() {
       <div className="sticky top-[68px] lg:top-[84px] z-30 bg-white border-b border-ivory-deep shadow-sm">
         <div className="container-luxury flex items-center justify-between gap-4 h-12 overflow-x-auto no-scrollbar">
           <nav className="flex items-center gap-5 text-xs font-bold text-charcoal whitespace-nowrap">
-            <a href="#gallery" className="hover:text-gold-dark transition-colors">Photos</a>
-            <a href="#overview" className="hover:text-gold-dark transition-colors">Overview</a>
-            <a href="#highlights" className="hover:text-gold-dark transition-colors">Facilities</a>
-            <a href="#rooms" className="hover:text-gold-dark transition-colors">Rooms &amp; Tariffs</a>
-            <a href="#events" className="hover:text-gold-dark transition-colors">Weddings &amp; Groups</a>
-            <a href="#location" className="hover:text-gold-dark transition-colors">Location</a>
-            <a href="#reviews" className="hover:text-gold-dark transition-colors">Reviews</a>
-            <a href="#policies" className="hover:text-gold-dark transition-colors">Policies</a>
-            <a href="#faq" className="hover:text-gold-dark transition-colors">FAQ</a>
+            <a href="#gallery" className="hover:text-[#006CE4] transition-colors">Overview &amp; Photos</a>
+            <a href="#rooms" className="hover:text-[#006CE4] transition-colors">Info &amp; Prices</a>
+            <a href="#highlights" className="hover:text-[#006CE4] transition-colors">Facilities</a>
+            <a href="#events" className="hover:text-[#006CE4] transition-colors">Weddings &amp; Groups</a>
+            <a href="#location" className="hover:text-[#006CE4] transition-colors">Location</a>
+            <a href="#reviews" className="hover:text-[#006CE4] transition-colors">Guest Reviews ({reviewList.length})</a>
+            <a href="#policies" className="hover:text-[#006CE4] transition-colors">House Rules</a>
+            <a href="#faq" className="hover:text-[#006CE4] transition-colors">FAQ</a>
           </nav>
           <button
             type="button"
             onClick={scrollToEnquiry}
-            className="hidden sm:inline-flex items-center gap-1 rounded-md bg-gold px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-gold-dark shrink-0"
+            className="hidden sm:inline-flex items-center gap-1 rounded-md bg-[#006CE4] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#0057B8] shrink-0"
           >
             Check Availability
           </button>
         </div>
       </div>
 
-      {/* Main Content + Sticky Enquiry */}
-      <section className="container-luxury py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-        <div className="lg:col-span-8 space-y-8">
-          {/* Multi-Angle Interactive Photo Gallery */}
+      {/* Top Showcase: Photo Grid (Left) + Property Highlights & Score Card (Right) */}
+      <section className="container-luxury pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8">
           <HotelGallerySection
             hotelName={hotel.name}
             city={hotel.city}
@@ -324,7 +364,65 @@ export default function HotelDetailPage() {
             hasWeddingFacilities={Boolean(hotel.hasWeddingFacilities)}
             images={hotel.images}
           />
+        </div>
+        <div className="lg:col-span-4 space-y-4">
+          {/* Booking.com-style Right Highlights Box */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#087E83]">Indicative Tariff</p>
+                <p className="font-serif text-2xl font-bold text-[#10253A]">
+                  {formatInr(hotel.startingPrice)}
+                  {hasNumericTariff(hotel.startingPrice) && (
+                    <span className="text-xs font-normal text-muted"> / night</span>
+                  )}
+                </p>
+              </div>
+              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-bold text-emerald-800">
+                We Price Match
+              </span>
+            </div>
 
+            {reviewList[0] && (
+              <div className="rounded-lg bg-[#F8FAFC] border border-slate-200/80 p-3 text-xs text-[#344054] space-y-1">
+                <p className="font-bold text-[#10253A]">Guests who stayed here loved:</p>
+                <p className="italic line-clamp-3">&ldquo;{reviewList[0].comment}&rdquo;</p>
+                <p className="text-[11px] font-semibold text-[#087E83]">— {reviewList[0].authorName}</p>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#10253A]">Property Highlights</p>
+              <ul className="space-y-1.5 text-xs text-[#344054]">
+                <li className="flex items-center gap-2">
+                  <MapPin className="h-3.5 w-3.5 text-[#087E83] shrink-0" />
+                  <span>Prime location in {hotel.city}, {hotel.state}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Clock className="h-3.5 w-3.5 text-[#087E83] shrink-0" />
+                  <span>Check-in: {checkIn} · Check-out: {checkOut}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#087E83] shrink-0" />
+                  <span>Verified GST invoice &amp; direct hotel confirmation</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              onClick={scrollToEnquiry}
+              className="w-full rounded-xl bg-[#006CE4] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#0057B8] transition"
+            >
+              Reserve / Check Availability
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content + Sticky Enquiry */}
+      <section className="container-luxury py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+        <div className="lg:col-span-8 space-y-8">
           {/* Key Property Facts Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-xl bg-white border border-ivory-deep p-4">
@@ -503,53 +601,154 @@ export default function HotelDetailPage() {
             )}
           </div>
 
-          {/* Room Categories */}
+          {/* Availability & Room Comparison Table (Booking.com Style) */}
           <div id="rooms" className="scroll-mt-36 space-y-4">
-            <div>
-              <h2 className="font-serif text-2xl font-semibold text-forest">
-                Room Categories &amp; Indicative Tariffs
-              </h2>
-              <p className="text-xs text-muted mt-1">
-                All tariffs are indicative. Live room availability and final negotiated pricing are confirmed upon enquiry.
-              </p>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="font-serif text-2xl font-semibold text-forest">
+                  Availability &amp; Room Categories
+                </h2>
+                <p className="text-xs text-muted mt-1">
+                  Compare room types, capacities, and indicative tariffs. Final availability is verified directly with {hotel.name}.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-800">
+                <ShieldCheck className="h-3.5 w-3.5" /> We Price Match
+              </span>
             </div>
 
             {hotel.roomTypes && hotel.roomTypes.length > 0 ? (
-              hotel.roomTypes.map((room) => (
-                <div
-                  key={room.id}
-                  className="bg-white border border-ivory-deep rounded-xl p-6 flex flex-col sm:flex-row justify-between gap-6 hover:border-gold transition-colors"
-                >
-                  <div className="space-y-2 flex-1">
-                    <span className="badge-gold">{room.category}</span>
-                    <h3 className="font-serif text-2xl font-semibold text-forest">{room.name}</h3>
-                    <p className="text-sm text-muted leading-relaxed">{room.description}</p>
-                    <div className="flex flex-wrap gap-4 text-xs text-charcoal pt-1 font-medium">
-                      <span className="inline-flex items-center gap-1.5">
-                        <BedDouble className="h-3.5 w-3.5 text-gold-dark" /> {room.bedConfiguration}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Users className="h-3.5 w-3.5 text-gold-dark" /> Up to {room.maxAdults} Adults, {room.maxChildren} Child
-                      </span>
-                      {room.sizeSqFt && <span>{room.sizeSqFt} sq. ft.</span>}
-                    </div>
-                  </div>
-                  <div className="sm:text-right shrink-0 flex flex-col justify-center gap-1">
-                    <span className="text-[10px] uppercase tracking-widest text-muted">Weekday from</span>
-                    <span className="font-serif text-3xl font-bold text-forest">
-                      {formatInr(room.weekdayPrice)}
-                    </span>
-                    <span className="text-xs text-muted">Weekend: {formatInr(room.weekendPrice)}</span>
-                    <button
-                      type="button"
-                      onClick={scrollToEnquiry}
-                      className="mt-2 inline-flex items-center justify-center rounded-md bg-forest px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-forest-light transition-colors"
-                    >
-                      Request Quote
-                    </button>
-                  </div>
+              <>
+                {/* Desktop Comparison Table */}
+                <div className="hidden md:block overflow-hidden rounded-xl border border-[#4A7EC7]/40 bg-white shadow-sm">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="bg-[#003B95] text-white text-[11px] font-bold">
+                        <th className="px-4 py-3 border-r border-white/15">Room type</th>
+                        <th className="px-3 py-3 border-r border-white/15 text-center w-28">Number of guests</th>
+                        <th className="px-4 py-3 border-r border-white/15 w-40">Today&apos;s indicative price</th>
+                        <th className="px-4 py-3 border-r border-white/15 w-48">Your choices</th>
+                        <th className="px-4 py-3 text-center w-36">Reserve</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {hotel.roomTypes.map((room) => {
+                        let roomAmenitiesList: string[] = [];
+                        try {
+                          const raw = (room as unknown as { amenities?: unknown }).amenities;
+                          if (Array.isArray(raw)) roomAmenitiesList = raw.map(String);
+                          else if (typeof raw === 'string' && raw.trim().startsWith('[')) {
+                            const parsed = JSON.parse(raw);
+                            if (Array.isArray(parsed)) roomAmenitiesList = parsed.map(String);
+                          }
+                        } catch {
+                          roomAmenitiesList = [];
+                        }
+                        const extraCharge = Number((room as unknown as { extraGuestCharge?: number }).extraGuestCharge || 0);
+                        const invCount = Number((room as unknown as { totalInventory?: number }).totalInventory || 0);
+                        return (
+                          <tr key={room.id} className="align-top hover:bg-[#F8FAFC]">
+                            <td className="px-4 py-4 border-r border-slate-200 space-y-1.5">
+                              <span className="badge-gold">{room.category}</span>
+                              <h3 className="text-sm font-bold text-[#006CE4]">{room.name}</h3>
+                              <p className="text-xs text-[#475467] leading-relaxed">{room.description}</p>
+                              <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-semibold text-[#10253A]">
+                                <span className="inline-flex items-center gap-1">
+                                  <BedDouble className="h-3.5 w-3.5 text-[#087E83]" /> {room.bedConfiguration}
+                                </span>
+                                {room.sizeSqFt && <span>{room.sizeSqFt} sq.ft</span>}
+                              </div>
+                              {roomAmenitiesList.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5 pt-1">
+                                  {roomAmenitiesList.slice(0, 6).map((am) => (
+                                    <span key={am} className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-medium text-emerald-800">
+                                      ✓ {am}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </td>
+                            <td className="px-3 py-4 border-r border-slate-200 text-center">
+                              <div className="inline-flex items-center gap-1 font-bold text-[#10253A]">
+                                <Users className="h-4 w-4 text-[#475467]" />
+                                <span>{room.maxAdults}A + {room.maxChildren}C</span>
+                              </div>
+                              <p className="text-[10px] text-muted mt-1">
+                                Max {room.maxAdults} adults, {room.maxChildren} child
+                              </p>
+                            </td>
+                            <td className="px-4 py-4 border-r border-slate-200">
+                              <span className="text-[10px] uppercase tracking-wider text-muted">Weekday from</span>
+                              <p className="text-lg font-extrabold text-[#10253A]">{formatInr(room.weekdayPrice)}</p>
+                              <p className="text-[11px] text-[#475467]">Weekend: <strong>{formatInr(room.weekendPrice)}</strong></p>
+                              {extraCharge > 0 && (
+                                <p className="text-[10px] text-muted mt-0.5">Extra guest: {formatInr(extraCharge)}</p>
+                              )}
+                              <p className="text-[10px] text-muted mt-1">+ applicable GST &amp; taxes</p>
+                            </td>
+                            <td className="px-4 py-4 border-r border-slate-200 space-y-1.5 text-[11px] text-[#344054]">
+                              <p className="font-semibold text-emerald-700">✓ Concierge verified tariff</p>
+                              <p>✓ Flexible EP / CP / MAP meal plans</p>
+                              {invCount > 0 && (
+                                <p className="font-bold text-[#B85C32]">{invCount} units in category</p>
+                              )}
+                            </td>
+                            <td className="px-4 py-4 text-center">
+                              <button
+                                type="button"
+                                onClick={scrollToEnquiry}
+                                className="w-full rounded-lg bg-[#006CE4] px-3 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0057B8] transition"
+                              >
+                                I&apos;ll reserve
+                              </button>
+                              <p className="text-[10px] text-muted mt-1.5">No payment charged yet</p>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
-              ))
+
+                {/* Mobile Room Cards */}
+                <div className="md:hidden space-y-3">
+                  {hotel.roomTypes.map((room) => (
+                    <div
+                      key={room.id}
+                      className="bg-white border border-ivory-deep rounded-xl p-5 space-y-3"
+                    >
+                      <div className="space-y-1.5">
+                        <span className="badge-gold">{room.category}</span>
+                        <h3 className="font-serif text-xl font-semibold text-forest">{room.name}</h3>
+                        <p className="text-xs text-muted leading-relaxed">{room.description}</p>
+                        <div className="flex flex-wrap gap-3 text-xs text-charcoal pt-1 font-medium">
+                          <span className="inline-flex items-center gap-1">
+                            <BedDouble className="h-3.5 w-3.5 text-gold-dark" /> {room.bedConfiguration}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Users className="h-3.5 w-3.5 text-gold-dark" /> Up to {room.maxAdults} Adults, {room.maxChildren} Child
+                          </span>
+                          {room.sizeSqFt && <span>{room.sizeSqFt} sq.ft</span>}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between border-t border-ivory-deep pt-3">
+                        <div>
+                          <span className="text-[10px] uppercase tracking-widest text-muted">Weekday from</span>
+                          <p className="font-serif text-2xl font-bold text-forest">{formatInr(room.weekdayPrice)}</p>
+                          <span className="text-[11px] text-muted">Weekend: {formatInr(room.weekendPrice)}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={scrollToEnquiry}
+                          className="rounded-lg bg-[#006CE4] px-4 py-2.5 text-xs font-bold text-white"
+                        >
+                          I&apos;ll reserve
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
             ) : (
               <div className="bg-white border border-ivory-deep rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
