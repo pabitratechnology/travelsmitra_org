@@ -259,8 +259,7 @@ export function HotelEditDrawer({
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
-      const payload = {
-        hotelId,
+      const basePayload = {
         name: roomName.trim(),
         category: roomCategory,
         description: roomDesc.trim() || `${roomName.trim()} with modern hospitality amenities.`,
@@ -275,8 +274,8 @@ export function HotelEditDrawer({
         totalInventory: Number(roomInv) || 5,
       };
       return editingRoomId
-        ? dashboardService.updateRoomType(editingRoomId, payload)
-        : dashboardService.createRoomType(payload);
+        ? dashboardService.updateRoomType(editingRoomId, basePayload)
+        : dashboardService.createRoomType({ ...basePayload, hotelId });
     },
     onSuccess: () => {
       setFeedback(editingRoomId ? 'Room category updated in database.' : 'New room category added.');
@@ -577,13 +576,105 @@ export function HotelEditDrawer({
                     ) : (
                       roomTypes.map((rt) => {
                         const isEditing = editingRoomId === String(rt.id);
+                        if (isEditing) {
+                          return (
+                            <form
+                              key={String(rt.id)}
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                saveRoomMut.mutate();
+                              }}
+                              className="bg-[#FBF9F5] border-2 border-gold rounded-xl p-5 space-y-3 shadow-sm"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <h3 className="font-serif text-base font-bold text-forest flex items-center gap-1.5">
+                                  <Pencil className="h-4 w-4 text-gold-dark" /> Editing: {String(rt.name)}
+                                </h3>
+                                <button
+                                  type="button"
+                                  onClick={resetRoomForm}
+                                  className="text-xs font-semibold text-muted hover:text-forest"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                  <label className="label-luxury">Room Name *</label>
+                                  <input required value={roomName} onChange={(e) => setRoomName(e.target.value)} className="input-luxury h-10 text-xs bg-white" />
+                                </div>
+                                <div>
+                                  <label className="label-luxury">Category</label>
+                                  <select value={roomCategory} onChange={(e) => setRoomCategory(e.target.value)} className="input-luxury h-10 text-xs bg-white">
+                                    <option value="DELUXE">DELUXE</option>
+                                    <option value="PREMIUM">PREMIUM</option>
+                                    <option value="EXECUTIVE">EXECUTIVE</option>
+                                    <option value="SUITE">SUITE</option>
+                                    <option value="PRESIDENTIAL_SUITE">PRESIDENTIAL SUITE</option>
+                                    <option value="VILLA">VILLA</option>
+                                  </select>
+                                </div>
+                                <div>
+                                  <label className="label-luxury">Weekday Tariff (₹) *</label>
+                                  <input required type="number" min={0} value={roomWeekday} onChange={(e) => setRoomWeekday(e.target.value)} className="input-luxury h-10 text-xs bg-white" />
+                                </div>
+                                <div>
+                                  <label className="label-luxury">Weekend Tariff (₹)</label>
+                                  <input type="number" min={0} value={roomWeekend} onChange={(e) => setRoomWeekend(e.target.value)} className="input-luxury h-10 text-xs bg-white" />
+                                </div>
+                                <div>
+                                  <label className="label-luxury">Bed Configuration</label>
+                                  <input value={roomBed} onChange={(e) => setRoomBed(e.target.value)} className="input-luxury h-10 text-xs bg-white" />
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                  <div>
+                                    <label className="label-luxury">Total Units</label>
+                                    <input type="number" min={1} value={roomInv} onChange={(e) => setRoomInv(e.target.value)} className="input-luxury h-10 text-xs bg-white" />
+                                  </div>
+                                  <div>
+                                    <label className="label-luxury">Size (sq.ft)</label>
+                                    <input type="number" min={0} value={roomSizeSqFt} onChange={(e) => setRoomSizeSqFt(e.target.value)} className="input-luxury h-10 text-xs bg-white" />
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-3 gap-2 sm:col-span-2">
+                                  <div>
+                                    <label className="label-luxury">Max Adults</label>
+                                    <input type="number" min={1} value={roomAdults} onChange={(e) => setRoomAdults(e.target.value)} className="input-luxury h-10 text-xs bg-white" />
+                                  </div>
+                                  <div>
+                                    <label className="label-luxury">Max Children</label>
+                                    <input type="number" min={0} value={roomChildren} onChange={(e) => setRoomChildren(e.target.value)} className="input-luxury h-10 text-xs bg-white" />
+                                  </div>
+                                  <div>
+                                    <label className="label-luxury">Extra Guest (₹)</label>
+                                    <input type="number" min={0} value={roomExtraGuest} onChange={(e) => setRoomExtraGuest(e.target.value)} className="input-luxury h-10 text-xs bg-white" />
+                                  </div>
+                                </div>
+                                <div className="sm:col-span-2">
+                                  <label className="label-luxury">Room Amenities (comma-separated)</label>
+                                  <input value={roomAmenities} onChange={(e) => setRoomAmenities(e.target.value)} className="input-luxury h-10 text-xs bg-white" />
+                                </div>
+                                <div className="sm:col-span-2">
+                                  <label className="label-luxury">Room Description</label>
+                                  <textarea rows={2} value={roomDesc} onChange={(e) => setRoomDesc(e.target.value)} className="input-luxury text-xs bg-white" />
+                                </div>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2 pt-1">
+                                <button type="submit" disabled={saveRoomMut.isPending} className="btn-gold h-9 px-5 text-xs uppercase tracking-wider">
+                                  <Save className="h-3.5 w-3.5" />
+                                  {saveRoomMut.isPending ? 'Saving...' : 'Save Room Changes'}
+                                </button>
+                                <button type="button" onClick={resetRoomForm} className="h-9 rounded-lg border border-ivory-deep bg-white px-4 text-xs font-semibold text-muted hover:text-forest">
+                                  Cancel
+                                </button>
+                              </div>
+                            </form>
+                          );
+                        }
                         return (
                           <div
                             key={String(rt.id)}
-                            className={cn(
-                              'bg-white border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition',
-                              isEditing ? 'border-gold ring-2 ring-gold/25' : 'border-ivory-deep',
-                            )}
+                            className="bg-white border border-ivory-deep rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition"
                           >
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
@@ -642,6 +733,7 @@ export function HotelEditDrawer({
                     )}
                   </div>
 
+                  {!editingRoomId && (
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
@@ -748,6 +840,7 @@ export function HotelEditDrawer({
                       )}
                     </div>
                   </form>
+                  )}
                 </div>
               )}
 
