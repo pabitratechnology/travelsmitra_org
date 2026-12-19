@@ -763,7 +763,7 @@ export function Navbar() {
           })}
 
           {sessionUser ? (
-            <div className="pt-4 space-y-2">
+            <div className="pt-4 pb-24 space-y-2">
               <p className="text-[10px] font-bold uppercase tracking-widest text-muted">
                 {sessionUser.role === 'HOTEL_PARTNER'
                   ? 'Partner Portal'

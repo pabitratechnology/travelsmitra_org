@@ -184,9 +184,9 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-ivory-deep shadow-[0_-6px_24px_rgba(20,32,43,0.12)] pb-[env(safe-area-inset-bottom)]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-ivory-deep shadow-[0_-6px_24px_rgba(20,32,43,0.12)] pb-[max(env(safe-area-inset-bottom),6px)]"
     >
-      <div className="grid grid-cols-5 h-16">
+      <div className="grid grid-cols-5 min-h-[60px] py-1">
         {ITEMS.map((item) => {
           const Icon = item.icon;
           const active = item.match(pathname, queryStr);

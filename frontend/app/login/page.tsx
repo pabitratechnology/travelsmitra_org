@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -42,6 +42,25 @@ export default function LoginPage() {
 
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    try {
+      const token = window.localStorage.getItem('tm_access_token');
+      const raw = window.localStorage.getItem('tm_user');
+      if (!token || !raw) return;
+      const u = JSON.parse(raw) as { role?: string };
+      const r = (u?.role || '').toUpperCase();
+      if (r === 'SUPER_ADMIN' || r === 'ADMIN' || r === 'OPERATIONS_MANAGER' || r === 'SALES_EXECUTIVE') {
+        router.replace('/dashboard/admin');
+      } else if (r === 'HOTEL_PARTNER') {
+        router.replace('/dashboard/partner');
+      } else {
+        router.replace('/dashboard');
+      }
+    } catch {
+      // Ignore invalid localStorage
+    }
+  }, [router]);
 
   const finishLogin = (res: Awaited<ReturnType<typeof authService.login>>) => {
     setStoredSession(res.accessToken, res.refreshToken, res.user);
