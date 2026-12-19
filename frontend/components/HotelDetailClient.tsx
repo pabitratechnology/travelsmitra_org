@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -200,12 +200,21 @@ export function HotelDetailClient({
     },
   ];
 
+  const reviewList =
+    ((hotel as unknown as { reviews?: Array<{ id: string; authorName: string; rating: number; title?: string | null; comment: string }> }).reviews) || [];
+  const avgRating =
+    reviewList.length > 0
+      ? (reviewList.reduce((acc, r) => acc + Number(r.rating || 0), 0) / reviewList.length).toFixed(1)
+      : null;
+
+  const siteUrl = 'https://www.hoteltravelmitra.com';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'Hotel',
         name: hotel.name,
+        url: `${siteUrl}/hotels/${hotel.slug}`,
         description: hotel.description,
         image: galleryImages.map((g) => g.url),
         address: {
@@ -219,8 +228,27 @@ export function HotelDetailClient({
           '@type': 'Rating',
           ratingValue: hotel.starRating,
         },
+        ...(avgRating && reviewList.length > 0
+          ? {
+              aggregateRating: {
+                '@type': 'AggregateRating',
+                ratingValue: Number(avgRating),
+                reviewCount: reviewList.length,
+                bestRating: 5,
+                worstRating: 1,
+              },
+            }
+          : {}),
         checkinTime: checkIn,
         checkoutTime: checkOut,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+          { '@type': 'ListItem', position: 2, name: 'Hotels', item: `${siteUrl}/hotels` },
+          { '@type': 'ListItem', position: 3, name: hotel.name, item: `${siteUrl}/hotels/${hotel.slug}` },
+        ],
       },
       {
         '@type': 'FAQPage',
@@ -270,13 +298,6 @@ export function HotelDetailClient({
     : Number.isFinite(minRoomTariff) && minRoomTariff > 0
     ? minRoomTariff
     : 0;
-
-  const reviewList =
-    ((hotel as unknown as { reviews?: Array<{ id: string; authorName: string; rating: number; title?: string | null; comment: string }> }).reviews) || [];
-  const avgRating =
-    reviewList.length > 0
-      ? (reviewList.reduce((acc, r) => acc + Number(r.rating || 0), 0) / reviewList.length).toFixed(1)
-      : null;
 
   const locationParts = [hotel.address, hotel.city, hotel.state]
     .map((s) => (s || '').trim())

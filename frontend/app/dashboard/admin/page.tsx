@@ -13,6 +13,7 @@ import {
   ExternalLink,
   Eye,
   FileText,
+  Globe2,
   Headphones,
   Hotel,
   IndianRupee,
@@ -47,6 +48,7 @@ import { AdminSupportDesk } from '@/components/AdminSupportDesk';
 import { HotelEventsManager } from '@/components/HotelEventsManager';
 import { PropertyOnboardingWizard } from '@/components/PropertyOnboardingWizard';
 import { AdminQuotationBuilder, type QuotationSource } from '@/components/AdminQuotationBuilder';
+import { AdminSeoAuditPanel } from '@/components/AdminSeoAuditPanel';
 
 type AdminTab =
   | 'overview'
@@ -62,6 +64,7 @@ type AdminTab =
   | 'users'
   | 'reviews'
   | 'commissions'
+  | 'seo-audit'
   | 'settings';
 
 export default function AdminDashboardPage() {
@@ -84,6 +87,7 @@ export default function AdminDashboardPage() {
       'users',
       'reviews',
       'commissions',
+      'seo-audit',
       'settings',
     ];
     const syncFromUrl = () => {
@@ -350,6 +354,7 @@ export default function AdminDashboardPage() {
     { id: 'users', label: 'All Users', icon: Users },
     { id: 'reviews', label: 'Reviews', icon: Star, count: Number(stats.totalReviews ?? 0) },
     { id: 'commissions', label: 'Commissions', icon: Wallet },
+    { id: 'seo-audit', label: 'SEO Audit', icon: Globe2 },
     { id: 'settings', label: 'Settings & Logs', icon: Settings },
   ];
 
@@ -1811,6 +1816,14 @@ export default function AdminDashboardPage() {
           )}
 
           {/* SETTINGS, SEO & AUDIT LOGS */}
+          {/* SEO AUDIT */}
+          {activeTab === 'seo-audit' && (
+            <AdminSeoAuditPanel
+              hotels={hotels}
+              onEditHotelSeo={(id) => setEditingHotelId(id)}
+            />
+          )}
+
           {activeTab === 'settings' && (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               {/* Platform Defaults */}
