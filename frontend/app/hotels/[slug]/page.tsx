@@ -89,6 +89,13 @@ export default function HotelDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [selectedRoom, setSelectedRoom] = useState<{
+    id: string;
+    name: string;
+    category: string;
+    weekdayPrice: number;
+    weekendPrice: number;
+  } | null>(null);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['hotel', slug],
@@ -220,8 +227,42 @@ export default function HotelDetailPage() {
   };
 
   const scrollToEnquiry = () => {
-    document.getElementById('enquiry-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const el = document.getElementById('enquiry-form');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      const firstInput = el?.querySelector<HTMLInputElement>('input[type="date"], input[type="text"]');
+      firstInput?.focus({ preventScroll: true });
+    }, 350);
   };
+
+  const handleReserveRoom = (room: {
+    id: string;
+    name: string;
+    category: string;
+    weekdayPrice: string | number;
+    weekendPrice: string | number;
+  }) => {
+    setSelectedRoom({
+      id: room.id,
+      name: room.name,
+      category: room.category,
+      weekdayPrice: Number(room.weekdayPrice || 0),
+      weekendPrice: Number(room.weekendPrice || 0),
+    });
+    scrollToEnquiry();
+  };
+
+  const minRoomTariff =
+    hotel.roomTypes && hotel.roomTypes.length > 0
+      ? Math.min(...hotel.roomTypes.map((r) => Number(r.weekdayPrice || 0)).filter((p) => p > 0))
+      : 0;
+  const effectiveStartingPrice = selectedRoom
+    ? selectedRoom.weekdayPrice
+    : hasNumericTariff(hotel.startingPrice)
+    ? Number(hotel.startingPrice)
+    : Number.isFinite(minRoomTariff) && minRoomTariff > 0
+    ? minRoomTariff
+    : 0;
 
   const reviewList =
     ((hotel as unknown as { reviews?: Array<{ id: string; authorName: string; rating: number; title?: string | null; comment: string }> }).reviews) || [];
@@ -370,10 +411,12 @@ export default function HotelDetailPage() {
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#087E83]">Indicative Tariff</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#087E83]">
+                  {selectedRoom ? 'Selected Room Tariff' : 'Indicative Tariff'}
+                </p>
                 <p className="font-serif text-2xl font-bold text-[#10253A]">
-                  {formatInr(hotel.startingPrice)}
-                  {hasNumericTariff(hotel.startingPrice) && (
+                  {formatInr(effectiveStartingPrice)}
+                  {hasNumericTariff(effectiveStartingPrice) && (
                     <span className="text-xs font-normal text-muted"> / night</span>
                   )}
                 </p>
@@ -684,11 +727,19 @@ export default function HotelDetailPage() {
                               {extraCharge > 0 && (
                                 <p className="text-[10px] text-muted mt-0.5">Extra guest: {formatInr(extraCharge)}</p>
                               )}
-                              <p className="text-[10px] text-muted mt-1">+ applicable GST &amp; taxes</p>
+                              <p className="text-[10px] text-muted mt-1">
+                                {hotel.gstRate !== undefined && hotel.gstRate !== null
+                                  ? `+ ${hotel.gstRate}% GST & taxes`
+                                  : '+ applicable taxes'}
+                              </p>
                             </td>
                             <td className="px-4 py-4 border-r border-slate-200 space-y-1.5 text-[11px] text-[#344054]">
-                              <p className="font-semibold text-emerald-700">✓ Concierge verified tariff</p>
-                              <p>✓ Flexible EP / CP / MAP meal plans</p>
+                              {hotel.facilities && hotel.facilities.slice(0, 2).map((fac) => (
+                                <p key={fac.id} className="font-semibold text-emerald-700">✓ {fac.name}</p>
+                              ))}
+                              {hotel.cancellationPolicy && (
+                                <p className="text-[#475467] line-clamp-2">{hotel.cancellationPolicy}</p>
+                              )}
                               {invCount > 0 && (
                                 <p className="font-bold text-[#B85C32]">{invCount} units in category</p>
                               )}
@@ -696,12 +747,14 @@ export default function HotelDetailPage() {
                             <td className="px-4 py-4 text-center">
                               <button
                                 type="button"
-                                onClick={scrollToEnquiry}
+                                onClick={() => handleReserveRoom(room)}
                                 className="w-full rounded-lg bg-[#006CE4] px-3 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0057B8] transition"
                               >
                                 I&apos;ll reserve
                               </button>
-                              <p className="text-[10px] text-muted mt-1.5">No payment charged yet</p>
+                              <p className="text-[10px] text-muted mt-1.5">
+                                {hotel.advancePaymentPolicy || 'Direct availability check'}
+                              </p>
                             </td>
                           </tr>
                         );
@@ -739,7 +792,7 @@ export default function HotelDetailPage() {
                         </div>
                         <button
                           type="button"
-                          onClick={scrollToEnquiry}
+                          onClick={() => handleReserveRoom(room)}
                           className="rounded-lg bg-[#006CE4] px-4 py-2.5 text-xs font-bold text-white"
                         >
                           I&apos;ll reserve
@@ -1075,24 +1128,30 @@ export default function HotelDetailPage() {
           <div className="lg:sticky lg:top-[152px] bg-white border border-gold/40 rounded-xl shadow-luxury p-6">
             <div className="mb-4 pb-4 border-b border-ivory-deep">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs uppercase tracking-widest text-muted">Indicative Tariff</span>
+                <span className="text-xs uppercase tracking-widest text-muted">
+                  {selectedRoom ? 'Selected Room' : 'Indicative Tariff'}
+                </span>
                 <div className="text-right">
                   <span className="font-serif text-2xl font-bold text-forest">
-                    {formatInr(hotel.startingPrice)}
+                    {formatInr(effectiveStartingPrice)}
                   </span>
-                  {hasNumericTariff(hotel.startingPrice) && (
+                  {hasNumericTariff(effectiveStartingPrice) && (
                     <span className="text-xs text-muted"> / night</span>
                   )}
                 </div>
               </div>
               <p className="text-[11px] text-muted mt-1 text-right">
-                Tariffs vary by season, dates, occupancy &amp; meal plan
+                {selectedRoom
+                  ? `${selectedRoom.name} · Weekend ${formatInr(selectedRoom.weekendPrice)}`
+                  : 'Tariffs vary by season, dates, occupancy & meal plan'}
               </p>
             </div>
             <HotelEnquiryForm
               hotelId={hotel.id}
               hotelName={hotel.name}
               destinationText={`${hotel.city}, ${hotel.state}`}
+              selectedRoom={selectedRoom}
+              onClearRoom={() => setSelectedRoom(null)}
             />
           </div>
         </aside>

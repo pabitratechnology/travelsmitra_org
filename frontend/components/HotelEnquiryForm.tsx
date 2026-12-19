@@ -21,13 +21,29 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
+interface SelectedRoomOption {
+  id: string;
+  name: string;
+  category: string;
+  weekdayPrice: number;
+  weekendPrice: number;
+}
+
 interface HotelEnquiryFormProps {
   hotelId?: string;
   hotelName?: string;
   destinationText?: string;
+  selectedRoom?: SelectedRoomOption | null;
+  onClearRoom?: () => void;
 }
 
-export function HotelEnquiryForm({ hotelId, hotelName, destinationText }: HotelEnquiryFormProps) {
+export function HotelEnquiryForm({
+  hotelId,
+  hotelName,
+  destinationText,
+  selectedRoom,
+  onClearRoom,
+}: HotelEnquiryFormProps) {
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
   const [acceptedSummary, setAcceptedSummary] = useState<{
     contactName: string;
@@ -52,8 +68,13 @@ export function HotelEnquiryForm({ hotelId, hotelName, destinationText }: HotelE
   const onSubmit = async (values: FormValues) => {
     setServerError(null);
     try {
+      const roomLine = selectedRoom
+        ? `Selected Room: ${selectedRoom.name} (${selectedRoom.category} · Weekday ₹${selectedRoom.weekdayPrice.toLocaleString('en-IN')}/night)`
+        : '';
+      const combinedReq = [roomLine, values.specialRequirements?.trim()].filter(Boolean).join('\n');
       const res = await enquiryService.submitHotelEnquiry({
         ...values,
+        specialRequirements: combinedReq || undefined,
         hotelId,
         destinationText: destinationText || hotelName,
       });
@@ -137,6 +158,28 @@ export function HotelEnquiryForm({ hotelId, hotelName, destinationText }: HotelE
             Enquiry-Led Reservation
           </p>
           <p className="font-serif text-xl text-forest">{hotelName}</p>
+        </div>
+      )}
+
+      {selectedRoom && (
+        <div className="rounded-lg border border-[#006CE4]/30 bg-[#EFF6FF] px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#006CE4]">
+              Selected Room Category
+            </p>
+            <p className="font-bold text-[#10253A]">
+              {selectedRoom.name} · ₹{selectedRoom.weekdayPrice.toLocaleString('en-IN')}/night
+            </p>
+          </div>
+          {onClearRoom && (
+            <button
+              type="button"
+              onClick={onClearRoom}
+              className="text-[11px] font-bold text-[#475467] hover:text-rose-600 shrink-0"
+            >
+              Change
+            </button>
+          )}
         </div>
       )}
 
