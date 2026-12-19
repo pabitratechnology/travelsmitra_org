@@ -42,9 +42,19 @@ export function HotelGalleryManager({
   const [displayOrder, setDisplayOrder] = useState(String(images.length + 1));
   const [isCover, setIsCover] = useState(images.length === 0);
 
-  // Multi-file upload queue state
-  const [selectedFiles, setSelectedFiles] = useState<Array<{ file: File; previewUrl: string }>>([]);
+  // Multi-file upload queue state (each photo has its own type, label & cover flag)
+  const [selectedFiles, setSelectedFiles] = useState<
+    Array<{
+      id: string;
+      file: File;
+      previewUrl: string;
+      typeId: string;
+      label: string;
+      isCover: boolean;
+    }>
+  >([]);
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
+  const [uploadPct, setUploadPct] = useState<number>(0);
   const [uploading, setUploading] = useState(false);
 
   // Drag-to-reorder state
@@ -73,7 +83,14 @@ export function HotelGalleryManager({
 
   const handleFilesPick = (fileList?: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    const valid: Array<{ file: File; previewUrl: string }> = [];
+    const valid: Array<{
+      id: string;
+      file: File;
+      previewUrl: string;
+      typeId: string;
+      label: string;
+      isCover: boolean;
+    }> = [];
     for (const file of Array.from(fileList)) {
       if (!/^image\/(jpeg|jpg|png|webp)$/.test(file.type)) {
         onError(`Skipped "${file.name}" — please choose JPG, PNG, or WEBP.`);
@@ -83,16 +100,30 @@ export function HotelGalleryManager({
         onError(`Skipped "${file.name}" — file size must be under 8 MB.`);
         continue;
       }
-      valid.push({ file, previewUrl: URL.createObjectURL(file) });
+      valid.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        file,
+        previewUrl: URL.createObjectURL(file),
+        typeId: selectedType.id,
+        label: customLabel.trim() || selectedType.alt,
+        isCover: false,
+      });
     }
     if (valid.length > 0) {
-      setSelectedFiles((prev) => [...prev, ...valid]);
+      setSelectedFiles((prev) => {
+        const merged = [...prev, ...valid];
+        if (isCover && !merged.some((m) => m.isCover) && merged[0]) {
+          merged[0].isCover = true;
+        }
+        return merged;
+      });
     }
   };
 
   const handleUploadConfirm = async () => {
     if (selectedFiles.length === 0) return;
     setUploading(true);
+    setUploadPct(0);
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
       const token =
@@ -101,11 +132,12 @@ export function HotelGalleryManager({
 
       for (let i = 0; i < selectedFiles.length; i++) {
         setUploadProgress(`Uploading ${i + 1} of ${selectedFiles.length}...`);
+        setUploadPct(Math.round(((i + 0.5) / selectedFiles.length) * 100));
         const item = selectedFiles[i];
         const fd = new FormData();
         fd.append('file', item.file);
-        fd.append('altText', customLabel.trim() || selectedType.alt);
-        fd.append('isCover', isCover && i === 0 ? 'true' : 'false');
+        fd.append('altText', item.label.trim() || selectedType.alt);
+        fd.append('isCover', item.isCover ? 'true' : 'false');
         fd.append('displayOrder', String(baseOrder + i));
 
         const res = await fetch(`${apiUrl}/hotels/${hotelId}/images/upload`, {
@@ -115,6 +147,7 @@ export function HotelGalleryManager({
         });
         const json = await res.json();
         if (!res.ok) throw new Error(json?.message || `Upload failed on photo ${i + 1}.`);
+        setUploadPct(Math.round(((i + 1) / selectedFiles.length) * 100));
       }
 
       onFeedback(`Uploaded ${selectedFiles.length} photo(s) successfully.`);
@@ -127,6 +160,7 @@ export function HotelGalleryManager({
     } finally {
       setUploading(false);
       setUploadProgress(null);
+      setUploadPct(0);
     }
   };
 
@@ -278,27 +312,127 @@ export function HotelGalleryManager({
           </div>
         </div>
 
-        {/* Multi-Photo Drag-and-Drop / Click Zone */}
+        {/* Multi-Photo Drag-and-Drop / Click Zone with Per-Photo Controls */}
         {selectedFiles.length > 0 && (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div className="space-y-3 rounded-xl border border-ivory-deep bg-[#FBF9F5] p-3.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-forest">
+                Queued Photos ({selectedFiles.length}) — Customize label, angle &amp; cover per photo
+              </span>
+              {uploadProgress && (
+                <span className="font-bold text-[#087E83]">{uploadProgress} ({uploadPct}%)</span>
+              )}
+            </div>
+            {uploading && (
+              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className="h-full bg-[#087E83] transition-all duration-300"
+                  style={{ width: `${uploadPct}%` }}
+                />
+              </div>
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {selectedFiles.map((item, idx) => (
-                <div key={item.previewUrl} className="relative aspect-[16/10] rounded-xl overflow-hidden bg-forest border border-ivory-deep">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.previewUrl} alt={item.file.name} className="h-full w-full object-cover" />
-                  <span className="absolute top-1.5 left-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                    #{idx + 1}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      URL.revokeObjectURL(item.previewUrl);
-                      setSelectedFiles((prev) => prev.filter((_, i) => i !== idx));
-                    }}
-                    className="absolute top-1.5 right-1.5 rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white"
-                  >
-                    ✕
-                  </button>
+                <div key={item.id} className="rounded-xl overflow-hidden bg-white border border-ivory-deep shadow-sm">
+                  <div className="relative aspect-[16/9] bg-forest">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.previewUrl} alt={item.file.name} className="h-full w-full object-cover" />
+                    <span className="absolute top-1.5 left-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      #{idx + 1} · {(item.file.size / 1024).toFixed(0)} KB
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        URL.revokeObjectURL(item.previewUrl);
+                        setSelectedFiles((prev) => prev.filter((x) => x.id !== item.id));
+                      }}
+                      className="absolute top-1.5 right-1.5 rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div className="p-2.5 space-y-2">
+                    <select
+                      value={item.typeId}
+                      onChange={(e) => {
+                        const found = PHOTO_TYPES.find((t) => t.id === e.target.value);
+                        setSelectedFiles((prev) =>
+                          prev.map((x) =>
+                            x.id === item.id
+                              ? { ...x, typeId: e.target.value, label: found ? found.alt : x.label }
+                              : x,
+                          ),
+                        );
+                      }}
+                      className="w-full rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-forest"
+                    >
+                      {PHOTO_TYPES.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      value={item.label}
+                      onChange={(e) =>
+                        setSelectedFiles((prev) =>
+                          prev.map((x) => (x.id === item.id ? { ...x, label: e.target.value } : x)),
+                        )
+                      }
+                      placeholder="Photo Label / Angle Title"
+                      className="w-full rounded-lg border border-slate-200 px-2 py-1 text-[11px] text-charcoal"
+                    />
+                    <div className="flex items-center justify-between pt-0.5">
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-forest cursor-pointer">
+                        <input
+                          type="radio"
+                          name="batch-cover"
+                          checked={item.isCover}
+                          onChange={() =>
+                            setSelectedFiles((prev) =>
+                              prev.map((x) => ({ ...x, isCover: x.id === item.id })),
+                            )
+                          }
+                          className="accent-forest"
+                        />
+                        Cover Photo
+                      </label>
+                      <div className="flex items-center gap-1">
+                        {idx > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelectedFiles((prev) => {
+                                const copy = [...prev];
+                                [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
+                                return copy;
+                              })
+                            }
+                            className="rounded border border-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-forest hover:bg-slate-100"
+                            title="Move earlier"
+                          >
+                            ←
+                          </button>
+                        )}
+                        {idx < selectedFiles.length - 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelectedFiles((prev) => {
+                                const copy = [...prev];
+                                [copy[idx], copy[idx + 1]] = [copy[idx + 1], copy[idx]];
+                                return copy;
+                              })
+                            }
+                            className="rounded border border-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-forest hover:bg-slate-100"
+                            title="Move later"
+                          >
+                            →
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
