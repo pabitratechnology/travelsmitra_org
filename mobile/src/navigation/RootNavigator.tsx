@@ -93,8 +93,8 @@ function CustomHotelTabBar({ state, descriptors, navigation }: BottomTabBarProps
           );
         }
 
-        const activeColor = '#EA580C';
-        const inactiveColor = '#475569';
+        const activeColor = '#0B5ED7';
+        const inactiveColor = '#64748B';
         const color = isFocused ? activeColor : inactiveColor;
 
         return (
@@ -208,7 +208,7 @@ const tabStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconPillActive: {
-    backgroundColor: '#FFF7ED',
+    backgroundColor: '#EBF3FE',
   },
   centerSlot: {
     flex: 1,
@@ -231,10 +231,10 @@ const tabStyles = StyleSheet.create({
     shadowRadius: 8,
   },
   centerCircleIdle: {
-    backgroundColor: '#006CE4',
+    backgroundColor: '#0B5ED7',
   },
   centerCircleActive: {
-    backgroundColor: '#EA580C',
+    backgroundColor: '#094BB0',
   },
   centerLabel: {
     marginTop: 2,
@@ -288,7 +288,7 @@ export function RootNavigator() {
           options={({ route }: any) => ({ title: route?.params?.name || 'Property Details' })}
         />
         <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Sign In' }} />
-        <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Guest Registration' }} />
+        <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Create Account' }} />
         <Stack.Screen name="PartnerRegister" component={PartnerRegisterScreen} options={{ title: 'Business Registration' }} />
         <Stack.Screen name="PartnerDashboard" component={PartnerDashboardScreen} options={{ title: 'Partner Portal' }} />
         <Stack.Screen name="AdminDashboard" component={AdminDashboardScreen} options={{ title: 'Admin Command Center' }} />

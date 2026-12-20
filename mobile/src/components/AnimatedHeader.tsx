@@ -83,12 +83,15 @@ export function AnimatedHeader({
 
   const getPageBadge = (t?: string): { icon: keyof typeof Ionicons.glyphMap; bg: string } => {
     const lower = (t || '').toLowerCase();
-    if (lower.includes('hotel') || lower.includes('stay')) return { icon: 'bed', bg: '#EA580C' };
-    if (lower.includes('wedding') || lower.includes('banquet')) return { icon: 'sparkles', bg: '#087E83' };
-    if (lower.includes('admin')) return { icon: 'shield-checkmark', bg: '#10253A' };
-    if (lower.includes('partner')) return { icon: 'briefcase', bg: '#0F4C5C' };
-    if (lower.includes('support')) return { icon: 'headset', bg: '#006CE4' };
-    return { icon: 'business', bg: '#10253A' };
+    if (lower.includes('hotel') || lower.includes('stay')) return { icon: 'bed', bg: '#0B5ED7' };
+    if (lower.includes('wedding') || lower.includes('banquet')) return { icon: 'sparkles', bg: '#0B5ED7' };
+    if (lower.includes('admin')) return { icon: 'shield-checkmark', bg: '#0F172A' };
+    if (lower.includes('partner')) return { icon: 'briefcase', bg: '#0F172A' };
+    if (lower.includes('support')) return { icon: 'headset', bg: '#059669' };
+    if (lower.includes('profile') || lower.includes('account') || lower.includes('sign')) {
+      return { icon: 'person', bg: '#0B5ED7' };
+    }
+    return { icon: 'business', bg: '#0B5ED7' };
   };
 
   const badge = getPageBadge(title);
