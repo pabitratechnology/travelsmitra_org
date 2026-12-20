@@ -38,7 +38,9 @@ export function PartnerRegisterScreen({ navigation }: any) {
   const [panNumber, setPanNumber] = useState('');
   const [website, setWebsite] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [otp, setOtp] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +69,7 @@ export function PartnerRegisterScreen({ navigation }: any) {
     { label: '8+ chars', ok: password.length >= 8 },
     { label: 'Uppercase', ok: /[A-Z]/.test(password) },
     { label: 'Number', ok: /\d/.test(password) },
+    { label: 'Passwords match', ok: Boolean(password) && password === confirmPassword },
   ];
 
   const handleSubmit = async () => {
@@ -81,8 +84,12 @@ export function PartnerRegisterScreen({ navigation }: any) {
       setError('Please complete all required (*) fields with a valid email and mobile number.');
       return;
     }
-    if (checks.some((c) => !c.ok)) {
+    if (password.length < 8 || !/[A-Z]/.test(password) || !/\d/.test(password)) {
       setError('Password must be 8+ characters with an uppercase letter and a number.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match. Please re-enter the same password.');
       return;
     }
     setError(null);
@@ -104,7 +111,7 @@ export function PartnerRegisterScreen({ navigation }: any) {
         panNumber: panNumber.trim() || undefined,
         website: website.trim() || undefined,
         password,
-        confirmPassword: password,
+        confirmPassword,
         declaredTerms: true,
       });
       setInfo(`Verification OTP emailed to ${businessEmail.trim().toLowerCase()}.`);
@@ -166,7 +173,7 @@ export function PartnerRegisterScreen({ navigation }: any) {
             <TravelMitraLogo variant="dark" compact />
             <View style={styles.partnerBadge}>
               <Ionicons name="business" size={12} color="#5EEAD4" />
-              <Text style={styles.partnerBadgeText}>PARTNER PORTAL</Text>
+              <Text style={styles.partnerBadgeText}>PROPERTY ONBOARDING</Text>
             </View>
           </View>
           <Text style={styles.heroTitle}>
@@ -174,7 +181,7 @@ export function PartnerRegisterScreen({ navigation }: any) {
               ? 'Register Hotel or Venue'
               : step === 'otp'
                 ? 'Verify Business Email'
-                : 'Partner Account Ready!'}
+                : 'Property Account Ready!'}
           </Text>
           <Text style={styles.heroSub}>
             List your hotel, resort, or wedding venue on Hotel Travel Mitra and receive direct corporate &amp; wedding enquiries.
@@ -348,6 +355,26 @@ export function PartnerRegisterScreen({ navigation }: any) {
                   <Ionicons name={showPass ? 'eye-off-outline' : 'eye-outline'} size={20} color={COLORS.muted} />
                 </TouchableOpacity>
               </View>
+              <View
+                style={[
+                  styles.passWrap,
+                  confirmPassword.length > 0 && password !== confirmPassword && styles.passWrapError,
+                  confirmPassword.length > 0 && password === confirmPassword && styles.passWrapMatch,
+                ]}
+              >
+                <Ionicons name="shield-checkmark-outline" size={18} color={COLORS.muted} />
+                <TextInput
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  placeholder="Confirm Password *"
+                  placeholderTextColor="#9CA3AF"
+                  secureTextEntry={!showConfirmPass}
+                  style={styles.passInput}
+                />
+                <TouchableOpacity onPress={() => setShowConfirmPass((v) => !v)}>
+                  <Ionicons name={showConfirmPass ? 'eye-off-outline' : 'eye-outline'} size={20} color={COLORS.muted} />
+                </TouchableOpacity>
+              </View>
               <View style={styles.checkRow}>
                 {checks.map((c) => (
                   <View key={c.label} style={styles.checkPill}>
@@ -424,15 +451,15 @@ export function PartnerRegisterScreen({ navigation }: any) {
               <View style={styles.doneIcon}>
                 <Ionicons name="shield-checkmark" size={44} color={COLORS.teal} />
               </View>
-              <Text style={styles.doneTitle}>Partner Email Verified!</Text>
+              <Text style={styles.doneTitle}>Business Email Verified!</Text>
               <Text style={styles.doneSub}>
-                {businessName} is registered. Sign in to access your Partner Dashboard and submit property details.
+                {businessName} is registered. Sign in to manage your property details and enquiries.
               </Text>
               <TouchableOpacity
                 onPress={() => navigation.navigate('Login')}
                 style={[styles.primaryBtn, { width: '100%' }]}
               >
-                <Text style={styles.primaryText}>Sign In to Partner Portal →</Text>
+                <Text style={styles.primaryText}>Sign In to Your Account →</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -567,6 +594,8 @@ const styles = StyleSheet.create({
     height: 46,
   },
   passInput: { flex: 1, fontSize: 13, color: COLORS.text, fontWeight: '500' },
+  passWrapError: { borderColor: COLORS.danger, backgroundColor: '#FFF5F5' },
+  passWrapMatch: { borderColor: COLORS.success, backgroundColor: '#F3FBF7' },
   checkRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 2 },
   checkPill: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   checkText: { fontSize: 11, fontWeight: '700', color: COLORS.muted },

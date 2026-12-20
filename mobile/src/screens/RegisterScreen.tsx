@@ -30,7 +30,9 @@ export function RegisterScreen({ navigation }: any) {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [otp, setOtp] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -59,18 +61,23 @@ export function RegisterScreen({ navigation }: any) {
     { label: '8+ chars', ok: password.length >= 8 },
     { label: 'Uppercase', ok: /[A-Z]/.test(password) },
     { label: 'Number', ok: /\d/.test(password) },
+    { label: 'Passwords match', ok: Boolean(password) && password === confirmPassword },
   ];
   const score = checks.filter((c) => c.ok).length;
   const strengthColor =
-    score === 3 ? COLORS.success : score === 2 ? COLORS.goldDark : score === 1 ? COLORS.terracotta : COLORS.ivoryDeep;
+    score === 4 ? COLORS.success : score >= 2 ? COLORS.goldDark : score === 1 ? COLORS.terracotta : COLORS.ivoryDeep;
 
   const handleRegister = async () => {
     if (!fullName.trim() || !email.trim().includes('@') || phone.trim().length < 10) {
       setError('Please enter your full name, a valid email, and a 10-digit mobile number.');
       return;
     }
-    if (score < 3) {
+    if (password.length < 8 || !/[A-Z]/.test(password) || !/\d/.test(password)) {
       setError('Password must be 8+ characters and include an uppercase letter and a number.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match. Please re-enter the same password.');
       return;
     }
     setError(null);
@@ -145,12 +152,12 @@ export function RegisterScreen({ navigation }: any) {
             <TravelMitraLogo variant="dark" compact />
             <View style={styles.guestBadge}>
               <Ionicons name="sparkles" size={12} color={COLORS.gold} />
-              <Text style={styles.guestBadgeText}>GUEST PORTAL</Text>
+              <Text style={styles.guestBadgeText}>NEW ACCOUNT</Text>
             </View>
           </View>
           <Text style={styles.heroTitle}>
             {step === 'form'
-              ? 'Create Guest Account'
+              ? 'Create Your Account'
               : step === 'otp'
                 ? 'Verify Your Email'
                 : 'Account Verified!'}
@@ -277,13 +284,35 @@ export function RegisterScreen({ navigation }: any) {
                 </TouchableOpacity>
               </View>
 
+              <Text style={styles.label}>CONFIRM PASSWORD *</Text>
+              <View
+                style={[
+                  styles.inputWrap,
+                  confirmPassword.length > 0 && password !== confirmPassword && styles.inputWrapError,
+                  confirmPassword.length > 0 && password === confirmPassword && styles.inputWrapMatch,
+                ]}
+              >
+                <Ionicons name="shield-checkmark-outline" size={18} color={COLORS.muted} />
+                <TextInput
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  placeholder="Re-enter your password"
+                  placeholderTextColor="#9CA3AF"
+                  secureTextEntry={!showConfirmPass}
+                  style={styles.inputInner}
+                />
+                <TouchableOpacity onPress={() => setShowConfirmPass((v) => !v)}>
+                  <Ionicons name={showConfirmPass ? 'eye-off-outline' : 'eye-outline'} size={20} color={COLORS.muted} />
+                </TouchableOpacity>
+              </View>
+
               {/* Password Strength Meter */}
               <View style={styles.strengthWrap}>
                 <View style={styles.strengthBarBg}>
                   <View
                     style={[
                       styles.strengthBarFill,
-                      { width: `${(score / 3) * 100}%`, backgroundColor: strengthColor },
+                      { width: `${(score / 4) * 100}%`, backgroundColor: strengthColor },
                     ]}
                   />
                 </View>
@@ -369,7 +398,7 @@ export function RegisterScreen({ navigation }: any) {
               </View>
               <Text style={styles.doneTitle}>Welcome to Hotel Travel Mitra!</Text>
               <Text style={styles.doneSub}>
-                Your guest account ({email.trim().toLowerCase()}) is verified and ready.
+                Your account ({email.trim().toLowerCase()}) is verified and ready.
               </Text>
               <TouchableOpacity
                 onPress={() => navigation.navigate('Login')}
@@ -512,6 +541,8 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   inputInner: { flex: 1, fontSize: 14, color: COLORS.text, fontWeight: '500' },
+  inputWrapError: { borderColor: COLORS.danger, backgroundColor: '#FFF5F5' },
+  inputWrapMatch: { borderColor: COLORS.success, backgroundColor: '#F3FBF7' },
 
   strengthWrap: { gap: 7, marginTop: 4, marginBottom: 4 },
   strengthBarBg: { height: 5, borderRadius: 3, backgroundColor: COLORS.ivoryDeep, overflow: 'hidden' },

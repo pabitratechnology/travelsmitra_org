@@ -254,7 +254,7 @@ export function LoginScreen({ navigation }: any) {
             </View>
           </View>
 
-          <Text style={styles.heroEyebrow}>CONCIERGE · PARTNER · ADMIN</Text>
+          <Text style={styles.heroEyebrow}>HOSPITALITY &amp; STAY PORTAL</Text>
           <Text style={styles.heroTitle}>
             {viewMode === 'forgot'
               ? 'Reset Your Password'
@@ -263,14 +263,14 @@ export function LoginScreen({ navigation }: any) {
                 : 'Sign In to Hotel Travel Mitra'}
           </Text>
           <Text style={styles.heroSub}>
-            Role-isolated access for Guests, Hotel Partners, and Operations Admin across Odisha &amp; India.
+            Access your stays, wedding enquiries, verified quotations, and bookings across Odisha &amp; India.
           </Text>
 
           <View style={styles.roleStrip}>
             {[
-              { icon: 'person-outline', label: 'Guest' },
-              { icon: 'business-outline', label: 'Hotel Partner' },
-              { icon: 'key-outline', label: 'Super Admin' },
+              { icon: 'bed-outline', label: 'Verified Stays' },
+              { icon: 'mail-outline', label: 'Instant OTP' },
+              { icon: 'shield-checkmark-outline', label: 'Secure Access' },
             ].map((item) => (
               <View key={item.label} style={styles.roleChip}>
                 <Ionicons name={item.icon as any} size={12} color={COLORS.gold} />
@@ -615,7 +615,7 @@ export function LoginScreen({ navigation }: any) {
               <View style={[styles.portalIcon, { backgroundColor: '#EEF4FA' }]}>
                 <Ionicons name="person-add-outline" size={20} color={COLORS.navy} />
               </View>
-              <Text style={styles.portalTitle}>Guest Account</Text>
+              <Text style={styles.portalTitle}>Personal Account</Text>
               <Text style={styles.portalDesc}>Track bookings, quotes &amp; saved stays</Text>
               <Text style={styles.portalAction}>Create Account →</Text>
             </TouchableOpacity>
@@ -628,9 +628,9 @@ export function LoginScreen({ navigation }: any) {
               <View style={[styles.portalIcon, { backgroundColor: '#E6F7F7' }]}>
                 <Ionicons name="business-outline" size={20} color={COLORS.teal} />
               </View>
-              <Text style={styles.portalTitle}>Hotel / Venue</Text>
+              <Text style={styles.portalTitle}>Business / Property</Text>
               <Text style={styles.portalDesc}>List properties &amp; manage enquiries</Text>
-              <Text style={[styles.portalAction, { color: COLORS.teal }]}>Partner Sign Up →</Text>
+              <Text style={[styles.portalAction, { color: COLORS.teal }]}>Register Property →</Text>
             </TouchableOpacity>
           </View>
         </View>
