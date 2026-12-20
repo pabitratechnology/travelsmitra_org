@@ -402,6 +402,23 @@ export function HomeScreen({ navigation }: any) {
           </TouchableOpacity>
         </Animated.View>
 
+        {/* Flexible Stays Strip (Hotel-Only) */}
+        <TouchableOpacity
+          onPress={() => navigation.navigate('Hotels')}
+          activeOpacity={0.9}
+          style={styles.flexBanner}
+        >
+          <View style={styles.flexBannerBadge}>
+            <Text style={styles.flexBannerBadgeTop}>DIRECT</Text>
+            <Text style={styles.flexBannerBadgeSub}>STAYS</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.flexBannerTitle}>ZERO-FEE HOTEL &amp; RESORT QUOTES!</Text>
+            <Text style={styles.flexBannerSub}>Verified availability · Instant GST pricing</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#006CE4" />
+        </TouchableOpacity>
+
         {/* 5-Item Quick Category Icon Strip */}
         <ScrollView
           horizontal
@@ -426,6 +443,65 @@ export function HomeScreen({ navigation }: any) {
             </TouchableOpacity>
           ))}
         </ScrollView>
+
+        {/* Affordable Stays at Best Price */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionTitle}>Affordable Stays at Best Price</Text>
+              <Text style={styles.sectionSub}>Pocket-friendly stays for your next trip</Text>
+            </View>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+            {[
+              { tag: 'UNDER', price: '₹2,999', image: LOCAL_IMAGES.puri, params: { maxPrice: 2999 } },
+              { tag: 'UNDER', price: '₹4,999', image: LOCAL_IMAGES.bhubaneswar, params: { maxPrice: 4999 } },
+              { tag: 'UNDER', price: '₹7,999', image: LOCAL_IMAGES.chilika, params: { maxPrice: 7999 } },
+              { tag: 'LUXURY', price: '₹10,000+', image: LOCAL_IMAGES.luxurySuite, params: { minPrice: 10000 } },
+            ].map((tier) => (
+              <TouchableOpacity
+                key={tier.price}
+                onPress={() => navigation.navigate('Hotels', tier.params)}
+                activeOpacity={0.9}
+                style={styles.budgetCard}
+              >
+                <Image source={tier.image} style={styles.budgetImg} />
+                <View style={styles.budgetOverlay}>
+                  <Text style={styles.budgetTag}>{tier.tag}</Text>
+                  <Text style={styles.budgetPrice}>{tier.price}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Today's Hotel Offer Banner */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Today&apos;s Hotel &amp; Wedding Offer</Text>
+            <TouchableOpacity onPress={() => navigation.navigate('Weddings')}>
+              <Text style={styles.viewAll}>Explore →</Text>
+            </TouchableOpacity>
+          </View>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Hotels')}
+            activeOpacity={0.92}
+            style={styles.offerBannerCard}
+          >
+            <Image source={LOCAL_IMAGES.weddingBeach} style={styles.offerBannerImg} />
+            <View style={styles.offerBannerOverlay}>
+              <View style={styles.offerLivePill}>
+                <Text style={styles.offerLiveText}>LIVE HOTEL DEALS</Text>
+              </View>
+              <Text style={styles.offerBannerTitle}>
+                Best Direct Resort &amp; Banquet Rates Across Odisha &amp; India
+              </Text>
+              <Text style={styles.offerBannerSub}>
+                Zero booking fee · Verified room &amp; wedding quotes
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
 
         {/* Popular Destinations (3-Up Photo Cards with Heart Toggle) */}
         <View style={styles.section}>
@@ -942,7 +1018,79 @@ const styles = StyleSheet.create({
   },
   titleWithIcon: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   sectionTitle: { fontSize: 17, fontWeight: '900', color: COLORS.navy },
+  sectionSub: { fontSize: 12, color: COLORS.muted, marginTop: 2 },
   viewAll: { fontSize: 12.5, fontWeight: '700', color: COLORS.teal },
+  flexBanner: {
+    marginHorizontal: 16,
+    marginTop: 14,
+    backgroundColor: COLORS.white,
+    borderRadius: 14,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    elevation: 2,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+  },
+  flexBannerBadge: {
+    backgroundColor: '#FFF4ED',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    alignItems: 'center',
+  },
+  flexBannerBadgeTop: { fontSize: 10, fontWeight: '900', color: '#EA580C', letterSpacing: 0.8 },
+  flexBannerBadgeSub: { fontSize: 9, fontWeight: '800', color: COLORS.navy },
+  flexBannerTitle: { fontSize: 12.5, fontWeight: '900', color: COLORS.navy },
+  flexBannerSub: { fontSize: 11, color: COLORS.muted, marginTop: 1 },
+  budgetCard: {
+    width: 118,
+    height: 132,
+    borderRadius: 14,
+    overflow: 'hidden',
+    backgroundColor: COLORS.navy,
+  },
+  budgetImg: { width: '100%', height: '100%' },
+  budgetOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    padding: 10,
+    backgroundColor: 'rgba(16, 37, 58, 0.72)',
+  },
+  budgetTag: { fontSize: 9.5, fontWeight: '800', color: '#FDE68A', letterSpacing: 0.8 },
+  budgetPrice: { fontSize: 16, fontWeight: '900', color: '#FFFFFF', marginTop: 1 },
+  offerBannerCard: {
+    height: 138,
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: COLORS.navy,
+  },
+  offerBannerImg: { width: '100%', height: '100%' },
+  offerBannerOverlay: {
+    position: 'absolute',
+    inset: 0,
+    padding: 14,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(16, 37, 58, 0.58)',
+  },
+  offerLivePill: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#EA580C',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    marginBottom: 6,
+  },
+  offerLiveText: { fontSize: 9.5, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.8 },
+  offerBannerTitle: { fontSize: 15, fontWeight: '900', color: '#FFFFFF', lineHeight: 20 },
+  offerBannerSub: { fontSize: 11, color: '#E2E8F0', marginTop: 2 },
   destCard: {
     width: 122,
     height: 112,

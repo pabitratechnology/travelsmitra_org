@@ -1,9 +1,10 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
 import { AnimatedHeader } from '../components/AnimatedHeader';
@@ -21,6 +22,112 @@ import { AdminDashboardScreen } from '../screens/AdminDashboardScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
+
+function CustomHotelTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+
+  return (
+    <View style={[tabStyles.barWrap, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+      {state.routes.map((route, index) => {
+        const { options } = descriptors[route.key];
+        const label =
+          typeof options.tabBarLabel === 'string'
+            ? options.tabBarLabel
+            : typeof options.title === 'string'
+              ? options.title
+              : route.name;
+        const isFocused = state.index === index;
+        const isCenter = route.name === 'Weddings';
+
+        const iconMap: Record<string, keyof typeof Ionicons.glyphMap> = {
+          Home: isFocused ? 'home' : 'home-outline',
+          Hotels: isFocused ? 'bed' : 'bed-outline',
+          Weddings: isFocused ? 'sparkles' : 'sparkles-outline',
+          Support: isFocused ? 'headset' : 'headset-outline',
+          AdminTab: isFocused ? 'shield-checkmark' : 'shield-checkmark-outline',
+          PartnerTab: isFocused ? 'briefcase' : 'briefcase-outline',
+          Account: isFocused ? 'person-circle' : 'person-circle-outline',
+        };
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+          if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(route.name);
+          }
+        };
+
+        if (isCenter) {
+          return (
+            <TouchableOpacity
+              key={route.key}
+              accessibilityRole="button"
+              accessibilityState={isFocused ? { selected: true } : {}}
+              onPress={onPress}
+              activeOpacity={0.9}
+              style={tabStyles.centerSlot}
+            >
+              <View
+                style={[
+                  tabStyles.centerCircle,
+                  isFocused ? tabStyles.centerCircleActive : tabStyles.centerCircleIdle,
+                ]}
+              >
+                <Ionicons name="sparkles" size={22} color="#FFFFFF" />
+              </View>
+              <Text
+                numberOfLines={1}
+                style={[
+                  tabStyles.label,
+                  tabStyles.centerLabel,
+                  { color: isFocused ? '#006CE4' : '#0F172A' },
+                ]}
+              >
+                {label}
+              </Text>
+            </TouchableOpacity>
+          );
+        }
+
+        const activeColor = '#EA580C';
+        const inactiveColor = '#475569';
+        const color = isFocused ? activeColor : inactiveColor;
+
+        return (
+          <TouchableOpacity
+            key={route.key}
+            accessibilityRole="button"
+            accessibilityState={isFocused ? { selected: true } : {}}
+            onPress={onPress}
+            activeOpacity={0.8}
+            style={tabStyles.tabItem}
+          >
+            <View style={[tabStyles.iconPill, isFocused && tabStyles.iconPillActive]}>
+              {route.name === 'Account' && user?.avatarUrl ? (
+                <Image
+                  source={{ uri: user.avatarUrl }}
+                  style={[tabStyles.avatarMini, isFocused && { borderColor: activeColor }]}
+                />
+              ) : (
+                <Ionicons name={iconMap[route.name] || 'ellipse-outline'} size={21} color={color} />
+              )}
+              {(route.name === 'AdminTab' || route.name === 'PartnerTab') && (
+                <View style={tabStyles.roleDot} />
+              )}
+            </View>
+            <Text numberOfLines={1} style={[tabStyles.label, { color }]}>
+              {label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
 
 function MainTabs() {
   const { user } = useAuth();
@@ -41,6 +148,7 @@ function MainTabs() {
 
   return (
     <Tab.Navigator
+      tabBar={(props) => <CustomHotelTabBar {...props} />}
       screenOptions={({ route }) => ({
         header: ({ options, navigation }) => (
           <AnimatedHeader
@@ -49,54 +157,10 @@ function MainTabs() {
             navigation={navigation}
           />
         ),
-        tabBarActiveTintColor: COLORS.teal,
-        tabBarInactiveTintColor: '#64748B',
-        tabBarLabelStyle: {
-          fontSize: 10.5,
-          fontWeight: '800',
-          marginBottom: 4,
-        },
-        tabBarStyle: {
-          backgroundColor: COLORS.white,
-          borderTopColor: '#E2E8F0',
-          borderTopWidth: 1,
-          height: 64,
-          paddingTop: 4,
-          paddingBottom: 6,
-          elevation: 14,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.08,
-          shadowRadius: 8,
-        },
-        tabBarIcon: ({ color, focused }) => {
-          const map: Record<string, keyof typeof Ionicons.glyphMap> = {
-            Home: focused ? 'home' : 'home-outline',
-            Hotels: focused ? 'business' : 'business-outline',
-            Weddings: focused ? 'sparkles' : 'sparkles-outline',
-            Support: focused ? 'chatbubbles' : 'chatbubbles-outline',
-            AdminTab: focused ? 'shield-checkmark' : 'shield-checkmark-outline',
-            PartnerTab: focused ? 'briefcase' : 'briefcase-outline',
-            Account: focused ? 'person-circle' : 'person-circle-outline',
-          };
-          return (
-            <View style={tabStyles.iconWrap}>
-              {focused && <View style={tabStyles.activeBar} />}
-              {route.name === 'Account' && user?.avatarUrl ? (
-                <Image
-                  source={{ uri: user.avatarUrl }}
-                  style={[tabStyles.avatarMini, focused && { borderColor: COLORS.teal }]}
-                />
-              ) : (
-                <Ionicons name={map[route.name] || 'ellipse-outline'} size={21} color={color} />
-              )}
-            </View>
-          );
-        },
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ headerShown: false, title: 'Home' }} />
-      <Tab.Screen name="Hotels" component={HotelsScreen} options={{ title: 'Hotels' }} />
+      <Tab.Screen name="Hotels" component={HotelsScreen} options={{ title: 'Stays' }} />
       <Tab.Screen name="Weddings" component={WeddingsScreen} options={{ title: 'Weddings' }} />
       {isAdmin ? (
         <Tab.Screen name="AdminTab" component={AdminDashboardScreen} options={{ title: 'Admin' }} />
@@ -115,14 +179,83 @@ function MainTabs() {
 }
 
 const tabStyles = StyleSheet.create({
-  iconWrap: { alignItems: 'center', justifyContent: 'center', width: 48, paddingTop: 2 },
-  activeBar: {
+  barWrap: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-around',
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+    paddingTop: 6,
+    paddingHorizontal: 4,
+    elevation: 18,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+  },
+  tabItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 2,
+  },
+  iconPill: {
+    width: 44,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconPillActive: {
+    backgroundColor: '#FFF7ED',
+  },
+  centerSlot: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    marginTop: -22,
+  },
+  centerCircle: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    elevation: 8,
+    shadowColor: '#006CE4',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+  },
+  centerCircleIdle: {
+    backgroundColor: '#006CE4',
+  },
+  centerCircleActive: {
+    backgroundColor: '#EA580C',
+  },
+  centerLabel: {
+    marginTop: 2,
+    fontWeight: '800',
+  },
+  label: {
+    fontSize: 11,
+    fontWeight: '700',
+    marginTop: 2,
+    letterSpacing: 0.1,
+  },
+  roleDot: {
     position: 'absolute',
-    top: -5,
-    width: 28,
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: COLORS.gold,
+    top: 3,
+    right: 8,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#10B981',
+    borderWidth: 1,
+    borderColor: '#FFFFFF',
   },
   avatarMini: {
     width: 22,
