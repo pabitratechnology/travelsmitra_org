@@ -38,16 +38,15 @@ function CustomHotelTabBar({ state, descriptors, navigation }: BottomTabBarProps
               ? options.title
               : route.name;
         const isFocused = state.index === index;
-        const isCenter = route.name === 'Weddings';
 
         const iconMap: Record<string, keyof typeof Ionicons.glyphMap> = {
           Home: isFocused ? 'home' : 'home-outline',
-          Hotels: isFocused ? 'bed' : 'bed-outline',
+          Hotels: isFocused ? 'compass' : 'compass-outline',
           Weddings: isFocused ? 'sparkles' : 'sparkles-outline',
           Support: isFocused ? 'headset' : 'headset-outline',
           AdminTab: isFocused ? 'shield-checkmark' : 'shield-checkmark-outline',
           PartnerTab: isFocused ? 'briefcase' : 'briefcase-outline',
-          Account: isFocused ? 'person-circle' : 'person-circle-outline',
+          Account: isFocused ? 'person' : 'person-outline',
         };
 
         const onPress = () => {
@@ -61,40 +60,8 @@ function CustomHotelTabBar({ state, descriptors, navigation }: BottomTabBarProps
           }
         };
 
-        if (isCenter) {
-          return (
-            <TouchableOpacity
-              key={route.key}
-              accessibilityRole="button"
-              accessibilityState={isFocused ? { selected: true } : {}}
-              onPress={onPress}
-              activeOpacity={0.9}
-              style={tabStyles.centerSlot}
-            >
-              <View
-                style={[
-                  tabStyles.centerCircle,
-                  isFocused ? tabStyles.centerCircleActive : tabStyles.centerCircleIdle,
-                ]}
-              >
-                <Ionicons name="sparkles" size={22} color="#FFFFFF" />
-              </View>
-              <Text
-                numberOfLines={1}
-                style={[
-                  tabStyles.label,
-                  tabStyles.centerLabel,
-                  { color: isFocused ? '#006CE4' : '#0F172A' },
-                ]}
-              >
-                {label}
-              </Text>
-            </TouchableOpacity>
-          );
-        }
-
         const activeColor = '#0B5ED7';
-        const inactiveColor = '#64748B';
+        const inactiveColor = '#475569';
         const color = isFocused ? activeColor : inactiveColor;
 
         return (
@@ -160,7 +127,7 @@ function MainTabs() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ headerShown: false, title: 'Home' }} />
-      <Tab.Screen name="Hotels" component={HotelsScreen} options={{ title: 'Stays' }} />
+      <Tab.Screen name="Hotels" component={HotelsScreen} options={{ title: 'Explore' }} />
       <Tab.Screen name="Weddings" component={WeddingsScreen} options={{ title: 'Weddings' }} />
       {isAdmin ? (
         <Tab.Screen name="AdminTab" component={AdminDashboardScreen} options={{ title: 'Admin' }} />
