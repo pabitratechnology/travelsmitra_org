@@ -81,6 +81,18 @@ export function AnimatedHeader({
     .slice(0, 2)
     .toUpperCase();
 
+  const getPageBadge = (t?: string): { icon: keyof typeof Ionicons.glyphMap; bg: string } => {
+    const lower = (t || '').toLowerCase();
+    if (lower.includes('hotel') || lower.includes('stay')) return { icon: 'bed', bg: '#EA580C' };
+    if (lower.includes('wedding') || lower.includes('banquet')) return { icon: 'sparkles', bg: '#087E83' };
+    if (lower.includes('admin')) return { icon: 'shield-checkmark', bg: '#10253A' };
+    if (lower.includes('partner')) return { icon: 'briefcase', bg: '#0F4C5C' };
+    if (lower.includes('support')) return { icon: 'headset', bg: '#006CE4' };
+    return { icon: 'business', bg: '#10253A' };
+  };
+
+  const badge = getPageBadge(title);
+
   return (
     <>
       <Animated.View
@@ -92,12 +104,9 @@ export function AnimatedHeader({
           },
         ]}
       >
-        <View style={styles.glowOrbLeft} pointerEvents="none" />
-        <View style={styles.glowOrbRight} pointerEvents="none" />
-
-        {/* 3-Column Header: Left Action | Centered Logo | Right Profile & Search */}
+        {/* Clean Single-Row App Navbar (Stays / Inner Pages) */}
         <View style={styles.mainRow}>
-          <View style={styles.sideLeft}>
+          <View style={styles.leftGroup}>
             {canGoBack ? (
               <TouchableOpacity
                 onPress={onGoBack}
@@ -105,7 +114,7 @@ export function AnimatedHeader({
                 style={styles.iconBtn}
                 accessibilityLabel="Go back"
               >
-                <Ionicons name="chevron-back" size={20} color={COLORS.white} />
+                <Ionicons name="arrow-back" size={20} color="#0F172A" />
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
@@ -114,28 +123,34 @@ export function AnimatedHeader({
                 style={styles.iconBtn}
                 accessibilityLabel="Open menu"
               >
-                <Ionicons name="menu" size={20} color={COLORS.white} />
+                <Ionicons name="menu" size={21} color="#0F172A" />
               </TouchableOpacity>
             )}
-          </View>
 
-          {/* Centered Real Brand Logo */}
-          <TouchableOpacity
-            onPress={() => navigation.navigate('MainTabs', { screen: 'Home' })}
-            activeOpacity={0.9}
-            style={styles.centerLogoWrap}
-          >
-            <TravelMitraLogo variant="dark" compact showTagline />
-          </TouchableOpacity>
+            <View style={[styles.pageIconCircle, { backgroundColor: badge.bg }]}>
+              <Ionicons name={badge.icon} size={17} color="#FFFFFF" />
+            </View>
+
+            <View style={styles.titleBlock}>
+              <Text style={styles.pageTitle} numberOfLines={1}>
+                {title || 'Hotel Travel Mitra'}
+              </Text>
+              {subtitle ? (
+                <Text style={styles.pageSub} numberOfLines={1}>
+                  {subtitle}
+                </Text>
+              ) : null}
+            </View>
+          </View>
 
           <View style={styles.sideRight}>
             <TouchableOpacity
               onPress={() => navigation.navigate('MainTabs', { screen: 'Hotels' })}
               activeOpacity={0.75}
-              style={styles.iconBtn}
+              style={styles.searchBtn}
               accessibilityLabel="Search Hotels"
             >
-              <Ionicons name="search-outline" size={17} color={COLORS.white} />
+              <Ionicons name="search-outline" size={18} color="#0F172A" />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -150,34 +165,10 @@ export function AnimatedHeader({
                   <Text style={styles.avatarInitials}>{initials}</Text>
                 )
               ) : (
-                <Ionicons name="person-outline" size={16} color={COLORS.gold} />
+                <Ionicons name="person-outline" size={16} color="#0F172A" />
               )}
             </TouchableOpacity>
           </View>
-        </View>
-
-        {/* Sub-page Title & Breadcrumb Strip */}
-        {(title || subtitle) && (
-          <View style={styles.pageBar}>
-            <Text style={styles.pageTitle} numberOfLines={1}>
-              {title}
-            </Text>
-            {subtitle && (
-              <Text style={styles.pageSub} numberOfLines={1}>
-                {subtitle}
-              </Text>
-            )}
-          </View>
-        )}
-
-        {/* Animated Gold Shimmer Underline */}
-        <View style={styles.shimmerTrack}>
-          <Animated.View
-            style={[
-              styles.shimmerBar,
-              { transform: [{ translateX: shimmerTranslate }] },
-            ]}
-          />
         </View>
       </Animated.View>
 
@@ -240,50 +231,72 @@ export function AnimatedHeader({
 
 const styles = StyleSheet.create({
   wrapper: {
-    backgroundColor: COLORS.navy,
-    overflow: 'hidden',
-    position: 'relative',
-    elevation: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-  },
-  glowOrbLeft: {
-    position: 'absolute',
-    top: -36,
-    left: -24,
-    width: 110,
-    height: 110,
-    borderRadius: 55,
-    backgroundColor: 'rgba(8, 126, 131, 0.25)',
-  },
-  glowOrbRight: {
-    position: 'absolute',
-    top: -40,
-    right: -20,
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(198, 161, 91, 0.16)',
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
+    elevation: 4,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
   },
   mainRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
+    gap: 10,
   },
-  sideLeft: { width: 74, alignItems: 'flex-start' },
-  centerLogoWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  sideRight: { width: 74, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
+  leftGroup: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    minWidth: 0,
+  },
+  pageIconCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  titleBlock: {
+    flex: 1,
+    minWidth: 0,
+  },
+  pageTitle: {
+    color: '#0F172A',
+    fontSize: 16,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+  },
+  pageSub: {
+    color: '#64748B',
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 1,
+  },
+  sideRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 0,
+  },
   iconBtn: {
     width: 34,
     height: 34,
-    borderRadius: 11,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#F1F5F9',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -291,38 +304,15 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: 'rgba(198, 161, 91, 0.2)',
+    backgroundColor: '#FFF7ED',
     borderWidth: 1.5,
-    borderColor: COLORS.gold,
+    borderColor: '#EA580C',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   avatarImg: { width: '100%', height: '100%' },
-  avatarInitials: { color: COLORS.white, fontSize: 11, fontWeight: '900' },
-  pageBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    backgroundColor: 'rgba(0,0,0,0.18)',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-  },
-  pageTitle: { color: COLORS.white, fontSize: 12.5, fontWeight: '800' },
-  pageSub: { color: COLORS.gold, fontSize: 10.5, fontWeight: '700' },
-  shimmerTrack: {
-    height: 2,
-    backgroundColor: 'rgba(198, 161, 91, 0.18)',
-    overflow: 'hidden',
-  },
-  shimmerBar: {
-    width: 110,
-    height: 2,
-    backgroundColor: COLORS.gold,
-    borderRadius: 2,
-  },
+  avatarInitials: { color: '#EA580C', fontSize: 11, fontWeight: '900' },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.5)',
