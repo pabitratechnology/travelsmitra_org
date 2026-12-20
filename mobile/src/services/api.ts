@@ -127,6 +127,16 @@ export const mobileApi = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
+  sendLoginOtp: (email: string) =>
+    apiFetch('/auth/login/send-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+  verifyLoginOtp: (email: string, otp: string) =>
+    apiFetch('/auth/login/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email, otp }),
+    }),
   registerCustomer: (payload: {
     fullName: string;
     email: string;
@@ -146,6 +156,21 @@ export const mobileApi = {
     apiFetch('/auth/verify-otp', {
       method: 'POST',
       body: JSON.stringify({ email, otp, purpose }),
+    }),
+  resendOtp: (email: string, purpose: 'EMAIL_VERIFICATION' | 'LOGIN_OTP' = 'EMAIL_VERIFICATION') =>
+    apiFetch('/auth/resend-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email, purpose }),
+    }),
+  forgotPassword: (email: string) =>
+    apiFetch('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+  resetPassword: (email: string, otp: string, newPassword: string) =>
+    apiFetch('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ email, otp, newPassword }),
     }),
   getMe: () => apiFetch('/auth/me', { auth: true }),
   updateProfile: (payload: { fullName?: string; phone?: string }) =>

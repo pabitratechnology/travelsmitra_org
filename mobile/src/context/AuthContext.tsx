@@ -16,6 +16,7 @@ type AuthContextValue = {
   user: MobileUser | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<MobileUser>;
+  signInWithOtp: (email: string, otp: string) => Promise<MobileUser>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
 };
@@ -47,8 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })();
   }, []);
 
-  const signIn = async (email: string, password: string) => {
-    const res = await mobileApi.login(email.trim().toLowerCase(), password);
+  const persistLoginResponse = async (res: any) => {
     const token = res?.accessToken || res?.data?.accessToken;
     const refresh = res?.refreshToken || res?.data?.refreshToken;
     const u = res?.user || res?.data?.user;
@@ -58,6 +58,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.setItem(USER_KEY, JSON.stringify(u));
     setUser(u);
     return u as MobileUser;
+  };
+
+  const signIn = async (email: string, password: string) => {
+    const res = await mobileApi.login(email.trim().toLowerCase(), password);
+    return persistLoginResponse(res);
+  };
+
+  const signInWithOtp = async (email: string, otp: string) => {
+    const res = await mobileApi.verifyLoginOtp(email.trim().toLowerCase(), otp.trim());
+    return persistLoginResponse(res);
   };
 
   const signOut = async () => {
@@ -74,7 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signOut, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, signIn, signInWithOtp, signOut, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );
