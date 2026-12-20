@@ -54,6 +54,7 @@ model User {
   notifications    Notification[]
   auditLogs        AuditLog[]
   reviews          Review[]
+  wishlistItems    WishlistItem[]
 
   @@index([email])
   @@index([roleId])
@@ -242,12 +243,25 @@ model Hotel {
   eventConfig   PropertyEventConfig?
   propertyVenues PropertyVenue[]
   eventPackages PropertyEventPackage[]
+  wishlistItems WishlistItem[]
 
   @@index([destinationId])
   @@index([state, city])
   @@index([category])
   @@index([approvalStatus, isVisible])
   @@index([isFeatured])
+}
+
+model WishlistItem {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hotelId   String
+  hotel     Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, hotelId])
+  @@index([userId])
 }
 
 model PropertyEventConfig {

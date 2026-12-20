@@ -55,6 +55,19 @@ export class HotelsController {
     return this.hotelsService.createReview(hotelId, body);
   }
 
+  @Get('wishlist/my')
+  getMyWishlist(@CurrentUser() user: AuthenticatedUser) {
+    return this.hotelsService.getMyWishlist(user.id);
+  }
+
+  @Post('wishlist/:hotelId/toggle')
+  toggleWishlist(
+    @Param('hotelId') hotelId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.hotelsService.toggleWishlist(user.id, hotelId);
+  }
+
   @Public()
   @Get(':slug')
   findBySlug(@Param('slug') slug: string) {

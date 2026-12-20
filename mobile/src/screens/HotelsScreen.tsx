@@ -12,8 +12,10 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { COLORS, formatInr } from '../theme/colors';
 import { mobileApi } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { getHotelImageSource } from '../utils/media';
 
 const CATEGORIES = [
@@ -34,6 +36,7 @@ const SORTS: Array<{ key: 'featured' | 'price_asc' | 'price_desc' | 'rating_desc
 ];
 
 export function HotelsScreen({ route, navigation }: any) {
+  const { user } = useAuth();
   const [search, setSearch] = useState(route?.params?.search || '');
   const [selectedDest, setSelectedDest] = useState<string | undefined>(undefined);
   const [category, setCategory] = useState<string | undefined>(route?.params?.category);
@@ -59,7 +62,40 @@ export function HotelsScreen({ route, navigation }: any) {
       .getDestinations()
       .then((res) => setDestinations(Array.isArray(res?.data) ? res.data : []))
       .catch(() => setDestinations([]));
-  }, []);
+
+    (async () => {
+      if (user) {
+        const wRes = await mobileApi.getMyWishlist().catch(() => null);
+        if (Array.isArray(wRes?.ids)) {
+          const map: Record<string, boolean> = {};
+          wRes.ids.forEach((id: string) => {
+            map[id] = true;
+          });
+          setSavedIds(map);
+          return;
+        }
+      }
+      const raw = await AsyncStorage.getItem('tm_wishlist_ids').catch(() => null);
+      if (raw) {
+        const ids: string[] = JSON.parse(raw);
+        const map: Record<string, boolean> = {};
+        ids.forEach((id) => {
+          map[id] = true;
+        });
+        setSavedIds(map);
+      }
+    })();
+  }, [user]);
+
+  const handleToggleWishlist = async (hotelId: string) => {
+    const nextMap = { ...savedIds, [hotelId]: !savedIds[hotelId] };
+    setSavedIds(nextMap);
+    const activeIds = Object.keys(nextMap).filter((k) => nextMap[k]);
+    await AsyncStorage.setItem('tm_wishlist_ids', JSON.stringify(activeIds)).catch(() => {});
+    if (user) {
+      mobileApi.toggleWishlist(hotelId).catch(() => {});
+    }
+  };
 
   const loadHotels = useCallback(
     async (pageNum = 1, append = false) => {
@@ -327,7 +363,7 @@ export function HotelsScreen({ route, navigation }: any) {
                   <View style={styles.rowBetween}>
                     <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
                     <TouchableOpacity
-                      onPress={() => setSavedIds((p) => ({ ...p, [item.id]: !p[item.id] }))}
+                      onPress={() => handleToggleWishlist(item.id)}
                       hitSlop={8}
                     >
                       <Ionicons

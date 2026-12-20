@@ -853,4 +853,51 @@ export class HotelsService {
       data: review,
     };
   }
+
+  async getMyWishlist(userId: string) {
+    const items = await this.prisma.wishlistItem.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        hotel: {
+          include: {
+            images: { orderBy: [{ isCover: 'desc' }, { displayOrder: 'asc' }], take: 3 },
+            destination: { select: { name: true, state: true, slug: true } },
+            _count: { select: { roomTypes: true, reviews: true } },
+          },
+        },
+      },
+    });
+
+    const hotels = items
+      .map((item) => item.hotel)
+      .filter((h) => h && !h.deletedAt);
+
+    return {
+      success: true,
+      data: hotels,
+      ids: hotels.map((h) => h.id),
+    };
+  }
+
+  async toggleWishlist(userId: string, hotelId: string) {
+    const hotel = await this.prisma.hotel.findUnique({ where: { id: hotelId } });
+    if (!hotel || hotel.deletedAt) {
+      throw new NotFoundException('Hotel property not found.');
+    }
+
+    const existing = await this.prisma.wishlistItem.findUnique({
+      where: { userId_hotelId: { userId, hotelId } },
+    });
+
+    if (existing) {
+      await this.prisma.wishlistItem.delete({ where: { id: existing.id } });
+      return { success: true, saved: false, hotelId };
+    }
+
+    await this.prisma.wishlistItem.create({
+      data: { userId, hotelId },
+    });
+    return { success: true, saved: true, hotelId };
+  }
 }

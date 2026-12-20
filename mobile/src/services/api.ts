@@ -113,6 +113,9 @@ export const mobileApi = {
   getDestinations: () => apiFetch('/hotels/destinations'),
   getRecentReviews: () => apiFetch('/hotels/reviews/recent'),
   getHotelBySlug: (slug: string) => apiFetch(`/hotels/${slug}`),
+  getMyWishlist: () => apiFetch('/hotels/wishlist/my', { auth: true }),
+  toggleWishlist: (hotelId: string) =>
+    apiFetch(`/hotels/wishlist/${hotelId}/toggle`, { method: 'POST', auth: true }),
   getEventsMarketplace: (params?: { city?: string; venueType?: string }) => {
     const q = new URLSearchParams();
     if (params?.city) q.set('city', params.city);
