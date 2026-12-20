@@ -24,6 +24,7 @@ export function HotelDetailScreen({ route }: any) {
   const [hotel, setHotel] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+  const [aboutExpanded, setAboutExpanded] = useState(false);
 
   const defaultIn = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
   const defaultOut = new Date(Date.now() + 9 * 86400000).toISOString().split('T')[0];
@@ -144,8 +145,24 @@ export function HotelDetailScreen({ route }: any) {
         </Text>
         <Text style={styles.title}>{hotel.name}</Text>
         <Text style={styles.loc}>
-          <Ionicons name="location" size={13} color={COLORS.teal} /> {hotel.address}, {hotel.city}, {hotel.state}
+          <Ionicons name="location" size={13} color={COLORS.royalBlue} /> {hotel.address}, {hotel.city}, {hotel.state}
         </Text>
+
+        {/* Clean 5-Icon Amenity Strip */}
+        <View style={styles.quickAmenityGrid}>
+          {[
+            { icon: 'wifi-outline', label: 'Free WiFi' },
+            { icon: 'water-outline', label: 'Pool' },
+            { icon: 'snow-outline', label: 'AC Rooms' },
+            { icon: 'restaurant-outline', label: 'Dining' },
+            { icon: 'car-outline', label: 'Parking' },
+          ].map((am) => (
+            <View key={am.label} style={styles.quickAmenityBox}>
+              <Ionicons name={am.icon as any} size={18} color={COLORS.royalBlue} />
+              <Text style={styles.quickAmenityLabel}>{am.label}</Text>
+            </View>
+          ))}
+        </View>
 
         {/* Tariff & Quick Policy Strip */}
         <View style={styles.tariffCard}>
@@ -168,7 +185,16 @@ export function HotelDetailScreen({ route }: any) {
         {hotel.description && (
           <View style={styles.box}>
             <Text style={styles.boxTitle}>About This Property</Text>
-            <Text style={styles.desc}>{hotel.description}</Text>
+            <Text style={styles.desc} numberOfLines={aboutExpanded ? undefined : 4}>
+              {hotel.description}
+            </Text>
+            {String(hotel.description).length > 160 && (
+              <TouchableOpacity onPress={() => setAboutExpanded((v) => !v)} style={{ marginTop: 4 }}>
+                <Text style={{ fontSize: 12, fontWeight: '800', color: COLORS.royalBlue }}>
+                  {aboutExpanded ? 'Show Less ↑' : 'Read More ↓'}
+                </Text>
+              </TouchableOpacity>
+            )}
             {Array.isArray(hotel.highlights) && hotel.highlights.length > 0 && (
               <View style={{ marginTop: 6, gap: 4 }}>
                 {hotel.highlights.map((hl: string) => (
@@ -408,6 +434,24 @@ export function HotelDetailScreen({ route }: any) {
 }
 
 const styles = StyleSheet.create({
+  quickAmenityGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 6,
+    marginVertical: 10,
+  },
+  quickAmenityBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    paddingVertical: 10,
+    gap: 4,
+  },
+  quickAmenityLabel: { fontSize: 10, fontWeight: '700', color: COLORS.navy },
   container: { flex: 1, backgroundColor: '#F4F7FA' },
   heroWrap: { position: 'relative' },
   heroImg: { width: '100%', height: 235, resizeMode: 'cover' },

@@ -207,6 +207,67 @@ export function AccountScreen({ navigation }: any) {
         </View>
       </View>
 
+      {/* Royal Blue My Account Banner & Quick Menu */}
+      <TouchableOpacity
+        onPress={() => {
+          setSectionTab('PROFILE');
+          setEditing(true);
+        }}
+        activeOpacity={0.9}
+        style={styles.myAccountBanner}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={styles.myAccountTitle}>My Account</Text>
+          <Text style={styles.myAccountSub}>Manage your profile &amp; preferences</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={COLORS.white} />
+      </TouchableOpacity>
+
+      <View style={styles.menuCard}>
+        {[
+          {
+            label: 'My Bookings',
+            icon: 'calendar-outline' as const,
+            color: '#DC2626',
+            bg: '#FEE2E2',
+            onPress: () => setSectionTab('BOOKINGS'),
+          },
+          {
+            label: 'My Enquiries & Quotes',
+            icon: 'document-text-outline' as const,
+            color: '#D97706',
+            bg: '#FEF3C7',
+            onPress: () => setSectionTab('ENQUIRIES'),
+          },
+          {
+            label: 'Explore Hotels & Stays',
+            icon: 'bed-outline' as const,
+            color: COLORS.royalBlue,
+            bg: COLORS.royalBlueSoft,
+            onPress: () => navigation.navigate('Hotels'),
+          },
+          {
+            label: 'Help & Support',
+            icon: 'headset-outline' as const,
+            color: '#059669',
+            bg: '#ECFDF5',
+            onPress: () => navigation.navigate('Support'),
+          },
+        ].map((item, idx, arr) => (
+          <TouchableOpacity
+            key={item.label}
+            onPress={item.onPress}
+            style={[styles.menuRow, idx < arr.length - 1 && styles.menuRowBorder]}
+          >
+            <View style={[styles.menuIconWrap, { backgroundColor: item.bg }]}>
+              <Ionicons name={item.icon} size={17} color={item.color} />
+            </View>
+            <Text style={styles.menuLabel}>{item.label}</Text>
+            <Ionicons name="chevron-forward" size={17} color={COLORS.muted} />
+          </TouchableOpacity>
+        ))}
+      </View>
+
       {/* Dashboard Section Filter Tabs */}
       <View style={styles.segRow}>
         {[
@@ -370,6 +431,39 @@ export function AccountScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
+  myAccountBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.royalBlue,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  myAccountTitle: { color: COLORS.white, fontSize: 16, fontWeight: '800' },
+  myAccountSub: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 2 },
+  menuCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    overflow: 'hidden',
+  },
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    gap: 12,
+  },
+  menuRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+  menuIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuLabel: { flex: 1, fontSize: 14, fontWeight: '700', color: COLORS.navy },
   container: { flex: 1, backgroundColor: '#F4F7FA' },
   title: { fontSize: 22, fontWeight: '800', color: COLORS.navy, marginTop: 8 },
   sub: { fontSize: 13, color: COLORS.muted, textAlign: 'center', marginTop: 4, lineHeight: 19 },

@@ -343,9 +343,9 @@ export function HotelsScreen({ route, navigation }: any) {
                   </Text>
 
                   <View style={styles.amenityRow}>
-                    <Ionicons name="wifi-outline" size={13} color={COLORS.navy} />
-                    <Ionicons name="water-outline" size={13} color={COLORS.navy} />
-                    <Ionicons name="restaurant-outline" size={13} color={COLORS.navy} />
+                    <Ionicons name="wifi-outline" size={13} color={COLORS.royalBlue} />
+                    <Ionicons name="water-outline" size={13} color={COLORS.royalBlue} />
+                    <Ionicons name="restaurant-outline" size={13} color={COLORS.royalBlue} />
                     {item.hasWeddingFacilities && (
                       <View style={styles.tagPill}>
                         <Text style={styles.tagPillText}>Wedding</Text>
@@ -360,11 +360,13 @@ export function HotelsScreen({ route, navigation }: any) {
 
                   <View style={styles.footer}>
                     <Text style={styles.price}>
-                      {item.startingPrice ? formatInr(item.startingPrice) : '₹4,500'}
-                      <Text style={styles.perNight}> / night</Text>
+                      {formatInr(item.startingPrice || item.basePrice)}
+                      {(item.startingPrice || item.basePrice) > 0 ? (
+                        <Text style={styles.perNight}> / night</Text>
+                      ) : null}
                     </Text>
                     <View style={styles.bookBtn}>
-                      <Text style={styles.bookBtnText}>Book Now →</Text>
+                      <Text style={styles.bookBtnText}>View Rooms →</Text>
                     </View>
                   </View>
                 </View>
@@ -483,12 +485,12 @@ const styles = StyleSheet.create({
   name: { flex: 1, fontSize: 14.5, fontWeight: '900', color: COLORS.navy },
   meta: { fontSize: 11.5, color: COLORS.muted },
   amenityRow: { flexDirection: 'row', alignItems: 'center', gap: 7, flexWrap: 'wrap' },
-  tagPill: { backgroundColor: 'rgba(8,126,131,0.1)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5 },
-  tagPillText: { fontSize: 9.5, fontWeight: '800', color: COLORS.teal },
+  tagPill: { backgroundColor: COLORS.royalBlueSoft, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5 },
+  tagPillText: { fontSize: 9.5, fontWeight: '800', color: COLORS.royalBlue },
   footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   price: { fontSize: 14.5, fontWeight: '900', color: COLORS.navy },
   perNight: { fontSize: 10.5, fontWeight: '500', color: COLORS.muted },
-  bookBtn: { backgroundColor: COLORS.navy, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  bookBtn: { backgroundColor: COLORS.royalBlue, borderRadius: 9, paddingHorizontal: 11, paddingVertical: 7 },
   bookBtnText: { color: COLORS.white, fontSize: 11, fontWeight: '800' },
   emptyWrap: { alignItems: 'center', marginTop: 48, gap: 10 },
   empty: { textAlign: 'center', color: COLORS.muted, fontSize: 13 },

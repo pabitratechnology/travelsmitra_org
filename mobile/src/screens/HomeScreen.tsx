@@ -43,11 +43,11 @@ const CHECKIN_PRESETS = [
 ];
 
 const QUICK_CATEGORIES = [
-  { label: 'Beachfront\nHotels', icon: 'umbrella-outline' as const, color: '#087E83', bg: '#E6F7F7', category: 'BEACH_RESORT', screen: 'Hotels' },
-  { label: 'Luxury\nResorts', icon: 'diamond-outline' as const, color: '#0F4C5C', bg: '#EBF4F6', category: 'LUXURY_HOTEL', screen: 'Hotels' },
-  { label: 'Wedding\nVenues', icon: 'sparkles-outline' as const, color: '#C68A2B', bg: '#FDF6E7', category: undefined, screen: 'Weddings' },
-  { label: 'Banquet\nHalls', icon: 'business-outline' as const, color: '#142C3E', bg: '#EDF1F5', category: undefined, screen: 'Weddings' },
-  { label: 'Special\nOffers', icon: 'gift-outline' as const, color: '#DC2626', bg: '#FEE2E2', category: undefined, screen: 'Hotels' },
+  { label: 'Beach\nResorts', icon: 'umbrella-outline' as const, color: '#0B5ED7', bg: '#EBF3FE', category: 'BEACH_RESORT', screen: 'Hotels' },
+  { label: 'City\nHotels', icon: 'business-outline' as const, color: '#0B5ED7', bg: '#EBF3FE', category: 'LUXURY_HOTEL', screen: 'Hotels' },
+  { label: 'Boutique\nStays', icon: 'bed-outline' as const, color: '#0B5ED7', bg: '#EBF3FE', category: 'BOUTIQUE_HOTEL', screen: 'Hotels' },
+  { label: 'Wedding\nVenues', icon: 'sparkles-outline' as const, color: '#D97706', bg: '#FEF3C7', category: undefined, screen: 'Weddings' },
+  { label: 'Special\nOffers', icon: 'pricetag-outline' as const, color: '#059669', bg: '#ECFDF5', category: undefined, screen: 'Hotels' },
 ];
 
 const POPULAR_DESTINATIONS = [
@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 5,
   },
-  modeTabActive: { backgroundColor: COLORS.navy },
+  modeTabActive: { backgroundColor: COLORS.royalBlue },
   modeTabText: { fontSize: 10, fontWeight: '700', color: COLORS.navy },
   modeTabTextActive: { color: COLORS.white },
   inputBox: {
@@ -967,7 +967,7 @@ const styles = StyleSheet.create({
   searchCta: {
     height: 46,
     borderRadius: 12,
-    backgroundColor: '#BD8E45',
+    backgroundColor: COLORS.royalBlue,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
