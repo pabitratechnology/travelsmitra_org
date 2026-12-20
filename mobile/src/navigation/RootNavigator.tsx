@@ -11,6 +11,8 @@ import { AnimatedHeader } from '../components/AnimatedHeader';
 import { HomeScreen } from '../screens/HomeScreen';
 import { HotelsScreen } from '../screens/HotelsScreen';
 import { HotelDetailScreen } from '../screens/HotelDetailScreen';
+import { BookingsScreen } from '../screens/BookingsScreen';
+import { WishlistScreen } from '../screens/WishlistScreen';
 import { WeddingsScreen } from '../screens/WeddingsScreen';
 import { SupportScreen } from '../screens/SupportScreen';
 import { AccountScreen } from '../screens/AccountScreen';
@@ -41,12 +43,10 @@ function CustomHotelTabBar({ state, descriptors, navigation }: BottomTabBarProps
 
         const iconMap: Record<string, keyof typeof Ionicons.glyphMap> = {
           Home: isFocused ? 'home' : 'home-outline',
-          Hotels: isFocused ? 'compass' : 'compass-outline',
-          Weddings: isFocused ? 'sparkles' : 'sparkles-outline',
-          Support: isFocused ? 'headset' : 'headset-outline',
-          AdminTab: isFocused ? 'shield-checkmark' : 'shield-checkmark-outline',
-          PartnerTab: isFocused ? 'briefcase' : 'briefcase-outline',
-          Account: isFocused ? 'person' : 'person-outline',
+          Explore: isFocused ? 'compass' : 'compass-outline',
+          Bookings: isFocused ? 'calendar' : 'calendar-outline',
+          Wishlist: isFocused ? 'heart' : 'heart-outline',
+          Profile: isFocused ? 'person' : 'person-outline',
         };
 
         const onPress = () => {
@@ -74,7 +74,7 @@ function CustomHotelTabBar({ state, descriptors, navigation }: BottomTabBarProps
             style={tabStyles.tabItem}
           >
             <View style={[tabStyles.iconPill, isFocused && tabStyles.iconPillActive]}>
-              {route.name === 'Account' && user?.avatarUrl ? (
+              {route.name === 'Profile' && user?.avatarUrl ? (
                 <Image
                   source={{ uri: user.avatarUrl }}
                   style={[tabStyles.avatarMini, isFocused && { borderColor: activeColor }]}
@@ -98,19 +98,13 @@ function CustomHotelTabBar({ state, descriptors, navigation }: BottomTabBarProps
 
 function MainTabs() {
   const { user } = useAuth();
-  const role = (user?.role || '').toUpperCase();
-  const isAdmin =
-    role === 'SUPER_ADMIN' || role === 'ADMIN' || role === 'OPERATIONS_MANAGER' || role === 'SALES_EXECUTIVE';
-  const isPartner = role === 'HOTEL_PARTNER' || role === 'BUSINESS_OWNER';
 
   const tabSubtitles: Record<string, string> = {
     Home: 'Odisha & India · Verified Stays',
-    Hotels: '290+ Curated Properties',
-    Weddings: 'Mandaps, Lawns & MICE Venues',
-    Support: '24×7 Hospitality Concierge',
-    AdminTab: 'Super Admin Command Center',
-    PartnerTab: 'Business Owner Portal',
-    Account: user ? 'Profile, Bookings & Rewards' : 'Sign In or Create Account',
+    Explore: '290+ Curated Properties',
+    Bookings: 'Reservations & Verified Quotes',
+    Wishlist: 'Your Saved Hotels & Resorts',
+    Profile: user ? 'Manage your profile & preferences' : 'Sign In or Create Account',
   };
 
   return (
@@ -127,20 +121,10 @@ function MainTabs() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ headerShown: false, title: 'Home' }} />
-      <Tab.Screen name="Hotels" component={HotelsScreen} options={{ title: 'Explore' }} />
-      <Tab.Screen name="Weddings" component={WeddingsScreen} options={{ title: 'Weddings' }} />
-      {isAdmin ? (
-        <Tab.Screen name="AdminTab" component={AdminDashboardScreen} options={{ title: 'Admin' }} />
-      ) : isPartner ? (
-        <Tab.Screen name="PartnerTab" component={PartnerDashboardScreen} options={{ title: 'Partner' }} />
-      ) : (
-        <Tab.Screen name="Support" component={SupportScreen} options={{ title: 'Support' }} />
-      )}
-      <Tab.Screen
-        name="Account"
-        component={AccountScreen}
-        options={{ title: user ? 'Profile' : 'Sign In' }}
-      />
+      <Tab.Screen name="Explore" component={HotelsScreen} options={{ title: 'Explore' }} />
+      <Tab.Screen name="Bookings" component={BookingsScreen} options={{ title: 'Bookings' }} />
+      <Tab.Screen name="Wishlist" component={WishlistScreen} options={{ title: 'Wishlist' }} />
+      <Tab.Screen name="Profile" component={AccountScreen} options={{ title: 'Profile' }} />
     </Tab.Navigator>
   );
 }
@@ -259,6 +243,10 @@ export function RootNavigator() {
         <Stack.Screen name="PartnerRegister" component={PartnerRegisterScreen} options={{ title: 'Business Registration' }} />
         <Stack.Screen name="PartnerDashboard" component={PartnerDashboardScreen} options={{ title: 'Partner Portal' }} />
         <Stack.Screen name="AdminDashboard" component={AdminDashboardScreen} options={{ title: 'Admin Command Center' }} />
+        <Stack.Screen name="Hotels" component={HotelsScreen} options={{ title: 'Explore' }} />
+        <Stack.Screen name="Weddings" component={WeddingsScreen} options={{ title: 'Weddings & Events' }} />
+        <Stack.Screen name="Support" component={SupportScreen} options={{ title: 'Help & Support' }} />
+        <Stack.Screen name="Account" component={AccountScreen} options={{ title: 'Profile' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -87,7 +87,7 @@ export function LoginScreen({ navigation }: any) {
     ) {
       navigation.navigate('AdminDashboard');
     } else {
-      navigation.navigate('MainTabs', { screen: 'Account' });
+      navigation.navigate('MainTabs', { screen: 'Profile' });
     }
   };
 
