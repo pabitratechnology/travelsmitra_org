@@ -199,6 +199,7 @@ export const mobileApi = {
 
   // Admin Dashboard
   getAdminOverview: () => apiFetch('/admin/overview', { auth: true }),
-  getAdminEnquiries: () => apiFetch('/enquiries/admin?limit=15', { auth: true }),
+  getAdminBookings: () => apiFetch('/bookings', { auth: true }),
+  getAdminEnquiries: () => apiFetch('/enquiries/admin?limit=25', { auth: true }),
   getAdminPartners: () => apiFetch('/admin/partners', { auth: true }),
 };
