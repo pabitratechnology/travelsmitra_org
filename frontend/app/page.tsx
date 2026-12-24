@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
   ArrowRight,
   Award,
@@ -19,24 +20,35 @@ import {
   Users,
 } from 'lucide-react';
 import { AgodaStyleSearchBox } from '@/components/AgodaStyleSearchBox';
-import {
-  FeaturedPropertiesSection,
-  HomeFaqAccordion,
-  WeddingExperienceShowcase,
-} from '@/components/HomeInteractiveSections';
 import { FloatingOrnament, HeritageDivider, Reveal } from '@/components/MotionPrimitives';
 import { AnimatedHero } from '@/components/AnimatedHero';
-import { GuestReviewsSection } from '@/components/GuestReviewsSection';
-import {
-  MitraRewardsHomeStrip,
-  PopularIndiaHotelsDirectory,
-  QuickTripPlanner,
-} from '@/components/BookingPortalSections';
-import {
-  MobileAppPromoSection,
-  WeddingPlaybookSection,
-} from '@/components/HomeShowcaseSections';
-import { InteractiveIndiaOdishaMap } from '@/components/InteractiveIndiaOdishaMap';
+import { MitraRewardsHomeStrip, QuickTripPlanner } from '@/components/BookingPortalSections';
+
+const FeaturedPropertiesSection = dynamic(() =>
+  import('@/components/HomeInteractiveSections').then((m) => m.FeaturedPropertiesSection),
+);
+const HomeFaqAccordion = dynamic(() =>
+  import('@/components/HomeInteractiveSections').then((m) => m.HomeFaqAccordion),
+);
+const WeddingExperienceShowcase = dynamic(() =>
+  import('@/components/HomeInteractiveSections').then((m) => m.WeddingExperienceShowcase),
+);
+const GuestReviewsSection = dynamic(() =>
+  import('@/components/GuestReviewsSection').then((m) => m.GuestReviewsSection),
+);
+const PopularIndiaHotelsDirectory = dynamic(() =>
+  import('@/components/BookingPortalSections').then((m) => m.PopularIndiaHotelsDirectory),
+);
+const MobileAppPromoSection = dynamic(() =>
+  import('@/components/HomeShowcaseSections').then((m) => m.MobileAppPromoSection),
+);
+const WeddingPlaybookSection = dynamic(() =>
+  import('@/components/HomeShowcaseSections').then((m) => m.WeddingPlaybookSection),
+);
+const InteractiveIndiaOdishaMap = dynamic(
+  () => import('@/components/InteractiveIndiaOdishaMap').then((m) => m.InteractiveIndiaOdishaMap),
+  { ssr: false },
+);
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.hoteltravelmitra.com';
 

@@ -64,7 +64,7 @@ export function AnimatedHero() {
   return (
     <section className="relative bg-[#0E1821] overflow-hidden min-h-[420px] sm:min-h-[480px] lg:min-h-[520px] flex items-center pb-24 pt-14 sm:pt-16">
       {/* Bright, Unobstructed Full-Bleed Slideshow */}
-      <AnimatePresence mode="sync">
+      <AnimatePresence initial={false} mode="sync">
         <motion.div
           key={slide.src}
           initial={{ opacity: 0, scale: 1.04 }}
@@ -80,6 +80,7 @@ export function AnimatedHero() {
           <img
             src={slide.src}
             alt={slide.alt}
+            fetchPriority="high"
             className="h-full w-full object-cover object-center"
           />
         </motion.div>
@@ -104,7 +105,7 @@ export function AnimatedHero() {
       {/* Crisp Left-Aligned Copy (Booking.com Reference Style) */}
       <div className="container-luxury relative z-10 w-full">
         <div className="max-w-xl text-left">
-          <AnimatePresence mode="wait">
+          <AnimatePresence initial={false} mode="wait">
             <motion.div
               key={slide.src}
               initial={{ opacity: 0, y: 12 }}
